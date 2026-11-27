@@ -1,61 +1,79 @@
-# Cinematography and Direction Bible (v2)
+# Cinematography and Direction Bible
 
-Use this reference during Phase 1 (Beat Sheet) and Phase 3 (Scene Rendering) to direct camera angles, framing, lighting, color grading, and transitions at theatrical quality.
+Use this reference during Phase 1 (Script Breakdown) and Phase 3 (Scene Rendering) to direct camera angles, framing, lighting, emotional pacing, and transitions.
 
-## 1. The 12-Shot Theatrical Short Film Blueprint
+## 1. The 7-Shot Short Film Arc (Adapt to Your Genre)
 
-Modeled on masterwork short films like *The Moss Keeper*, map full stories (50 to 85 seconds at 24 fps) onto this dynamic, non-repetitive shot arc:
+When a user provides a short story or narrative script without explicit shot divisions, map the story onto this flexible 7-shot emotional arc (totaling 40 to 80 seconds at 24 fps). Adapt every visual beat to the script's actual genre (drama, sci-fi, fantasy, documentary, or fable):
 
-1. **Shot 1 - Extreme Wide Establishing Pan (EWS, 5-7s)**: Slow pan across misty landscape, skyline, or ocean at golden/blue hour. Place the protagonist small in the distance. `fade_from_black (1.2s)`.
-2. **Shot 2 - Wide Framed Tableau (WS, 5-6s)**: Reveal the hero's world with dark environment-matched foreground framing (trees, girders, window frame, rocks). Stillness and gentle wind/ambient motion.
-3. **Shot 3 - Intimate Scale Insert (CU/Insert, 4-5s)**: Close-up on a small living companion or tactile detail (bird landing on mossy shoulder, raindrop on glass, hand on notebook). Establishes tenderness and scale.
-4. **Shot 4 - Face / Expression Close-Up (CU, 4-5s)**: Tight framing on protagonist's face or visor. Introduce a subtle light shift or lens glint (`draw_lens_glint`) signaling inner awakening.
-5. **Shot 5 - Catalyst Mechanism / Spark (ECU, 4-5s)**: Extreme close-up on the inciting spark (core igniting, lamp switching on, eyes opening). Shift temperature from cool shadow to warm `accent_glow`.
-6. **Shot 6 - Cause-and-Effect World Insert (Insert, 2-3s)**: Quick cut to the environment reacting — water pond rippling (`draw_water_ripples`), dust vibrating off a desk, or lights flickering.
-7. **Shot 7 - Reaction / Flock / Scatter (WS, 3-4s)**: Secondary life reacts — the small companion startles and a flock of birds bursts across the horizon (`draw_bird_flock`), building kinetic momentum.
-8. **Shot 8 - Weighted Hero Rise (WS, 6-8s)**: Hero stands, steps forward, or acts with heavy physical weight — billowing dust plumes (`draw_dust_billow`), falling debris/leaves, and damped impact camera shake.
-9. **Shot 9 - Dramatic Vertical POV (Worms-Eye or Birds-Eye, 3-4s)**: Bold vertical perspective shift (looking straight up through a canopy or skyscrapers into sunbeams) creating breathless anticipation.
-10. **Shot 10 - Ignition / Pre-Climax Angle (Rear 3/4 or Low-Angle, 3-4s)**: Fresh camera angle (never repeating Shot 8). Acoustic drop-to-silence for `0.4s` right before the peak trigger.
-11. **Shot 11 - Aerial / Climax Tracking (Top-Down -> Dynamic Tracking, 8-12s)**: Peak visual energy — expanding shockwave ring (`draw_shockwave_ring`), brief whiteout/gold flash, then dynamic low-angle tracking through clouds or lights with a curved contrail (`draw_contrail`).
-12. **Shot 12 - Quiet Emotional Bookend (WS, 6-9s)**: Return to the exact Shot 2 framing, now transformed (empty clearing with fading contrail, swirling leaves, and the small companion returning to look up). Hold stillness, then `fade_to_black (1.8s)`.
+1. **Shot 1 - Extreme Wide Establishing (EWS, 6-9s)**: Establish the world, time of day, weather, and mood. Place the subject small within the environment. Slow camera push-in or lateral pan. Transition in: `fade_from_black (1.2s)`.
+2. **Shot 2 - Intimate Scale / Texture Detail (CU/Insert, 5-7s)**: Cut close to a quiet tactile detail that grounds the story emotionally (a bird on a shoulder, rain on a window, a hand resting on a notebook, glowing embers).
+3. **Shot 3 - Catalyst Close-Up (CU, 5-8s)**: The turning point or inner spark. Eyes lift, a lamp clicks on, a core ignites, a decision forms. Shift lighting temperature subtly from cool shadow toward warm key light. Slow push-in (`1.0x -> 1.10x`).
+4. **Shot 4 - Framed Hero Shot (MS/WS, 7-10s)**: Pull back to show the protagonist in context, framed naturally by environment-matched foreground silhouettes (trees in a forest, building edges in a city, window frame indoors).
+5. **Shot 5 - Perspective / Angle Shift (High, Low, or POV, 4-6s)**: Break visual rhythm with a fresh angle (looking up at the sky or skyline, over-the-shoulder view of work, or wide silhouette). Builds anticipation before the peak beat.
+6. **Shot 6 - Climax Motion Shot (Dynamic Tracking / Push-In, 8-12s)**: Peak emotional or kinetic energy. Strongest rim lighting, broadest parallax motion, and full musical swell (optionally preceded by a `0.4s` breath of acoustic silence).
+7. **Shot 7 - Quiet Emotional Bookend (WS, 6-9s)**: Return to the opening framing or visual motif, now transformed by what happened. Hold 2 seconds of stillness, then `fade_to_black (1.8s)`.
 
-For compact 30 to 45 second films, use 8 shots by keeping the core rhythm: `EWS -> Scale Insert -> Catalyst ECU -> World Reaction Insert -> Hero Rise -> Vertical POV -> Climax Tracking -> Emotional Bookend`.
+For shorter scripts (25 to 35 seconds), compress to 5 shots: `EWS -> Detail/Catalyst CU -> Framed Hero -> Climax Motion -> Emotional Bookend`.
 
-## 2. Anti-Repetition & Framing Rules
+## 2. Shot Scales and Anti-Repetition Rules
 
-- **Never Repeat Shot Scale Twice in a Row**: If Shot N is a Medium Shot, Shot N+1 MUST jump to a Close-Up, Insert, Extreme Wide, or bold vertical angle.
-- **Environment-Matched Foreground Vignette**: Frame Wide shots with dark foreground silhouettes belonging strictly to that world (`forest` trunks/vines, `urban` building edges/girders, `interior` window/doorway mullions, `cliff` jagged rock ledges). Never mix forest foliage into a city or indoor room.
-- **Horizon & Rule of Thirds**: Place horizons at `35%` or `68%` height (never dead center `50%` unless intentionally symmetrical).
+- **Never Repeat the Same Shot Scale Twice in a Row**: Alternate between Wide (`EWS`/`WS`), Medium (`MS`), Close-Up (`CU`), and Insert/Angle shots so the edit feels alive rather than stagnant.
+- **EWS (Extreme Wide Shot)**: Subject height is 5% to 15% of frame height. Horizon sits near `35%` or `68%` height (Rule of Thirds).
+- **WS (Wide Shot)**: Full subject is 45% to 65% of frame height, surrounded by environment.
+- **MS (Medium Shot)**: Subject framed from waist/chest up (`60% to 80%` of frame height).
+- **CU / Insert**: Face, hands, or key object fills 50% to 75% of the frame with softened background.
+- **Environment-Matched Foreground Vignette**: Only use dark foreground silhouettes that belong naturally to the scene (`forest` trunks/vines, `urban` building edges/wires, `interior` window/doorway frame, or `none` for open skies/interiors).
 
 ## 3. Camera Movement and Parallax Math
 
-Always ease normalized shot progress `t` (`0.0` to `1.0`) — never use raw linear motion:
+Never move cameras linearly. Always pass normalized shot progress `t` (`0.0` to `1.0`) through an easing curve:
 
 - **Smoothstep (gentle drift)**: `s(t) = t * t * (3 - 2 * t)`
 - **Cubic Ease-In-Out (cinematic push/pan)**: `4*t^3` for `t < 0.5`, else `1 - (-2*t + 2)^3 / 2`
 - **Ease-Out Expo (dramatic reveal / stop)**: `1 - 2^(-10 * t)`
 
-Parallax depth multipliers across the 4-layer world:
+Apply **Parallax Depth Multipliers** across a 4-layer scene:
 
 - **Layer 1 (Sky & Sun/Moon)**: `0.05x` camera offset.
 - **Layer 2 (Far Mountains / Clouds / Skyline)**: `0.25x` camera offset.
 - **Layer 3 (Midground Stage & Characters)**: `1.00x` camera offset.
-- **Layer 4 (Foreground Framing & Particles)**: `1.35x` to `1.60x` camera offset.
+- **Layer 4 (Foreground Silhouettes & Particles)**: `1.35x` to `1.55x` camera offset.
 
 ## 4. Curated Cinema Lighting Palettes
 
-Stick to 1 palette per scene (defined in `scripts/cinema_engine.py`):
+Select one primary palette per scene and shift color temperature gradually across the film (for example, cool twilight isolation -> warm sunrise resolve):
 
-- **`sunrise_forest` (Ghibli Dawn)**: Cerulean `#8bb8d4` -> Golden Peach `#fde3a7`, Mist `#eef3d8`, Deep Pine `#243832`, Rim `#fff1b8`, Accent `#f2c879`.
-- **`mystic_twilight` (Moonlit Magic)**: Midnight `#0e1428` -> Dusk Violet `#3b3f6b`, Mist `#6c7aa8`, Obsidian `#111322`, Rim `#a8dcff`, Accent `#6ef3d6`.
-- **`neon_noir` (Cyberpunk / Late-Night City)**: Void `#090814` -> Dark Magenta `#241438`, Mist `#3a1e52`, Asphalt `#0c0d18`, Rim `#ff4d94`, Accent `#00e5ff`.
-- **`golden_sunset` (Desert / Epic Climax)**: Plum `#4d385c` -> Tangerine `#f4975c`, Mist `#f8cfa0`, Umber `#2d1b24`, Rim `#ffe49e`, Accent `#ff7a3d`.
-- **`stormy_sea` (Coastal Drama)**: Storm Slate `#18222c` -> Steel `#4c6170`, Mist `#8ba0ad`, Abyss `#0f161c`, Rim `#d7ecff`, Accent `#f0b45b`.
+### A. Sunrise Forest / Ghibli Dawn
 
-## 5. Transition Grammar
+- `sky_top`: `#8bb8d4` | `sky_horizon`: `#fde3a7` | `mist`: `#eef3d8`
+- `shadow`: `#243832` | `rim_light`: `#fff1b8` | `accent_glow`: `#f2c879`
 
-- **Hard Cut (`0.0s`)**: Primary cinema cut for scale contrast (`EWS -> Insert`), cause-and-effect reactions (`Core -> Pond Ripple`), and angle shifts.
-- **Cross Dissolve (`0.6s - 1.0s`)**: Time passage or emotional drift.
-- **Dip to Gold / White (`0.4s - 0.6s`)**: Launch blast, sunrise breakthrough, or blinding light impact.
-- **Fade from/to Black (`1.2s - 1.8s`)**: Strictly for opening and closing the film.
-- **Audio J-Cut (`0.5s - 0.8s`)**: Let the next shot's sound swell enter before the visual cut.
+### B. Mystic Twilight / Moonlit Night
+
+- `sky_top`: `#0e1428` | `sky_horizon`: `#3b3f6b` | `mist`: `#6c7aa8`
+- `shadow`: `#111322` | `rim_light`: `#a8dcff` | `accent_glow`: `#6ef3d6`
+
+### C. Neon Noir / Late-Night City
+
+- `sky_top`: `#090814` | `sky_horizon`: `#241438` | `mist`: `#3a1e52`
+- `shadow`: `#0c0d18` | `rim_light`: `#ff4d94` | `accent_glow`: `#00e5ff`
+
+### D. Golden Sunset / Warm Resolve
+
+- `sky_top`: `#4d385c` | `sky_horizon`: `#f4975c` | `mist`: `#f8cfa0`
+- `shadow`: `#2d1b24` | `rim_light`: `#ffe49e` | `accent_glow`: `#ff7a3d`
+
+### E. Stormy Sea / Moody Drama
+
+- `sky_top`: `#18222c` | `sky_horizon`: `#4c6170` | `mist`: `#8ba0ad`
+- `shadow`: `#0f161c` | `rim_light`: `#d7ecff` | `accent_glow`: `#f0b45b`
+
+## 5. Transition Grammar and Typography Restraint
+
+- **Hard Cut (`0.0s`)**: Default for scale contrast (`EWS -> CU`) and energetic momentum.
+- **Cross Dissolve (`0.6s - 1.0s`)**: Passage of time or emotional reflection.
+- **Dip to Gold / White (`0.4s - 0.6s`)**: Bright sunrise or climax release.
+- **Fade from/to Black (`1.2s - 1.8s`)**: Strictly for film opening and closing.
+- **Audio J-Cut**: Bring in the next shot's sound swell `0.5s` before the visual cut.
+- **Typography**: Default to zero subtitles when visuals carry the story. If captions are used, fade them in softly, keep them inside 12% horizontal safe margins (`draw_cinema_caption`), and fade them out `0.25s` before any scene cut.

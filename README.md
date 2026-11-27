@@ -55,10 +55,8 @@ prompt-to-cinema-skill/
 ├── README.md                               # Documentation & install instructions
 ├── LICENSE                                 # MIT License
 ├── references/
-│   ├── director-psychology-and-storycraft.md # Nolan/Ghibli pacing, hooks, metaphors, emotion
-│   ├── typography-and-premium-polish.md      # Theatrical typography, safe margins, anti-slop audit
-│   ├── cinematography-bible.md               # 12-shot arc, camera easing, palettes, transitions
-│   └── character-and-world-craft.md          # Identity lock, Tier 1 WebGL / Tier 2 painterly rigs
+│   ├── cinematography-bible.md             # 7-shot arc, camera easing, palettes, transitions
+│   └── character-and-world-craft.md        # Articulated rigs, 3-tone cel shading, 4-layer depth
 ├── assets/
 │   └── cinema-player-template.html         # Single-file HTML cinema player with film grain
 └── scripts/
