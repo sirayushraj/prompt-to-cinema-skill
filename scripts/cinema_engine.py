@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """
-cinema_engine.py (v1.1) - Clean, model-agnostic cinema rendering & compositing engine.
+cinema_engine.py (v1.2) - Clean no-browser Python fallback cinema engine.
 
-Builds on v1 with targeted fixes:
-- Smooth Gaussian-blurred optical bloom (eliminates concentric ring banding)
-- Environment-matched foreground framing (forest, urban, interior, none)
-- Safe-margin theatrical captions (auto-wrap, >=12% horizontal margins, no gray bar)
-- animate_still_ken_burns() helper for smooth eased motion on generated artwork
-- Optional draw_hand=True on draw_cel_limb()
+Focused on atmospheric 4-layer landscapes, smooth Gaussian bloom, environment-matched
+foreground framing (forest/urban/interior/none), safe-margin A24-style captions,
+deterministic particles, and direct FFmpeg piping. No static-photo Ken Burns helpers.
 """
 
 import math
@@ -127,8 +124,6 @@ PALETTES: Dict[str, Palette] = {
 # ---------------------------------------------------------------------------
 
 class Camera:
-    """Virtual 2D cinema camera with smooth pan, zoom, handheld drift, and shake."""
-
     def __init__(self, width: int, height: int):
         self.w = width
         self.h = height
@@ -167,12 +162,10 @@ class Camera:
 
 
 # ---------------------------------------------------------------------------
-# Atmospheric Scene Painter (v1.1)
+# Atmospheric Scene Painter
 # ---------------------------------------------------------------------------
 
 class ScenePainter:
-    """High-level 4-layer painterly cinema primitives."""
-
     @staticmethod
     def draw_sky(
         width: int,
@@ -193,7 +186,6 @@ class ScenePainter:
             for row in range(height):
                 col = mix_rgb(palette.sky_top, palette.sky_horizon, (row / max(1, height - 1)) ** 0.85)
                 draw.line([(0, row), (width, row)], fill=col + (255,))
-
         if sun_pos is not None:
             rad = int(min(width, height) * sun_radius)
             ScenePainter.draw_glow(img, sun_pos, rad, palette.rim_light, intensity=0.60)
@@ -216,10 +208,8 @@ class ScenePainter:
         d = ImageDraw.Draw(low)
         cx, cy = center[0] / scale, center[1] / scale
         r = max(2.0, radius / scale)
-        a_outer = int(max(1, min(255, 210 * intensity)))
-        a_core = int(max(1, min(255, 255 * intensity)))
-        d.ellipse([cx - r * 0.65, cy - r * 0.65, cx + r * 0.65, cy + r * 0.65], fill=color + (a_outer,))
-        d.ellipse([cx - r * 0.25, cy - r * 0.25, cx + r * 0.25, cy + r * 0.25], fill=color + (a_core,))
+        d.ellipse([cx - r * 0.65, cy - r * 0.65, cx + r * 0.65, cy + r * 0.65], fill=color + (int(max(1, min(255, 210 * intensity))),))
+        d.ellipse([cx - r * 0.25, cy - r * 0.25, cx + r * 0.25, cy + r * 0.25], fill=color + (int(max(1, min(255, 255 * intensity))),))
         low = low.filter(ImageFilter.GaussianBlur(radius=max(2.0, r * 0.45)))
         img.alpha_composite(low.resize((w, h), Image.Resampling.BILINEAR))
 
@@ -333,7 +323,6 @@ class ScenePainter:
         env_type: str = "forest",
         seed: int = 88,
     ) -> None:
-        """Draw environment-matched dark foreground framing silhouettes (forest/urban/interior/none)."""
         if env_type == "none":
             return
         rng = random.Random(seed)
@@ -359,7 +348,6 @@ class ScenePainter:
             draw.rectangle([0, 0, w, bh], fill=dark + (245,))
             return
 
-        # Default: forest framing trunks & hanging vines
         for tx_ratio in [0.04, 0.12, 0.88, 0.96]:
             tw = rng.uniform(26, 46) * sc
             p_top = cam.project(tx_ratio * w, -40, depth=1.35)
@@ -384,46 +372,8 @@ class ScenePainter:
 
 
 # ---------------------------------------------------------------------------
-# Hybrid Artwork Motion & Safe Typography Helpers
+# Safe Theatrical Typography, Particles, and Film Assembler
 # ---------------------------------------------------------------------------
-
-def animate_still_ken_burns(
-    src_img: Image.Image,
-    out_size: Tuple[int, int],
-    progress: float,
-    start_zoom: float = 1.0,
-    end_zoom: float = 1.10,
-    pan_start: Tuple[float, float] = (0.0, 0.0),
-    pan_end: Tuple[float, float] = (0.0, 0.0),
-) -> Image.Image:
-    """Turn a generated widescreen still image into smooth eased Ken Burns cinema footage."""
-    ow, oh = out_size
-    img = src_img.convert("RGBA")
-    iw, ih = img.size
-    e = ease_in_out_cubic(progress)
-    zoom = lerp(start_zoom, end_zoom, e)
-    px = lerp(pan_start[0], pan_end[0], e)
-    py = lerp(pan_start[1], pan_end[1], e)
-
-    # Cover-fit crop aspect ratio
-    target_ar = ow / max(1, oh)
-    src_ar = iw / max(1, ih)
-    if src_ar > target_ar:
-        base_h = ih
-        base_w = ih * target_ar
-    else:
-        base_w = iw
-        base_h = iw / target_ar
-
-    crop_w = base_w / max(1.0, zoom)
-    crop_h = base_h / max(1.0, zoom)
-    cx = iw * 0.5 + px * (iw - crop_w) * 0.5
-    cy = ih * 0.5 + py * (ih - crop_h) * 0.5
-    x0 = max(0.0, min(iw - crop_w, cx - crop_w * 0.5))
-    y0 = max(0.0, min(ih - crop_h, cy - crop_h * 0.5))
-    cropped = img.crop((x0, y0, x0 + crop_w, y0 + crop_h))
-    return cropped.resize((ow, oh), Image.Resampling.LANCZOS)
-
 
 def _load_cinema_font(size: int, serif: bool = False) -> ImageFont.FreeTypeFont:
     candidates = (
@@ -444,28 +394,31 @@ def draw_cinema_caption(
     text: str,
     opacity: float = 1.0,
     serif: bool = False,
+    center_card: bool = False,
 ) -> None:
-    """Render safe-margin theatrical caption with soft shadow (no edge clipping, no gray bar)."""
+    """Render safe-margin theatrical caption or centered A24-style kinetic title."""
     if not text or opacity <= 0.02:
         return
     w, h = img.size
-    alpha = int(max(0.0, min(1.0, opacity)) * 240)
-    font_size = max(18, int(h * 0.036))
-    font = _load_cinema_font(font_size, serif=serif)
-    lines = textwrap.wrap(text.strip(), width=42)[:2]
+    alpha = int(max(0.0, min(1.0, opacity)) * 242)
+    font_size = max(20, int(h * (0.052 if center_card else 0.036)))
+    font = _load_cinema_font(font_size, serif=serif or center_card)
+    lines = textwrap.wrap(text.strip(), width=34 if center_card else 42)[:2]
 
-    scrim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(scrim)
-    scrim_h = int(h * 0.17)
-    for dy in range(scrim_h):
-        a = int((dy / max(1, scrim_h)) ** 1.6 * 120 * opacity)
-        sd.line([(0, h - scrim_h + dy), (w, h - scrim_h + dy)], fill=(6, 6, 10, a))
-    img.alpha_composite(scrim)
+    if not center_card:
+        scrim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(scrim)
+        scrim_h = int(h * 0.17)
+        for dy in range(scrim_h):
+            a = int((dy / max(1, scrim_h)) ** 1.6 * 120 * opacity)
+            sd.line([(0, h - scrim_h + dy), (w, h - scrim_h + dy)], fill=(6, 6, 10, a))
+        img.alpha_composite(scrim)
 
     txt_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     td = ImageDraw.Draw(txt_layer)
-    line_h = int(font_size * 1.32)
-    y_start = int(h * 0.88) - (len(lines) - 1) * line_h // 2
+    line_h = int(font_size * 1.35)
+    y_anchor = int(h * (0.50 if center_card else 0.88))
+    y_start = y_anchor - (len(lines) - 1) * line_h // 2
     for idx, line in enumerate(lines):
         bbox = td.textbbox((0, 0), line, font=font)
         tw = bbox[2] - bbox[0]
@@ -474,43 +427,6 @@ def draw_cinema_caption(
         td.text((tx + 2, ty + 2), line, font=font, fill=(0, 0, 0, int(alpha * 0.72)))
         td.text((tx, ty), line, font=font, fill=(243, 234, 216, alpha))
     img.alpha_composite(txt_layer)
-
-
-# ---------------------------------------------------------------------------
-# Cel-Shaded Articulated Limb, Particle System, and Film Assembler
-# ---------------------------------------------------------------------------
-
-def draw_cel_limb(
-    draw: ImageDraw.ImageDraw,
-    p1: Tuple[float, float],
-    p2: Tuple[float, float],
-    r1: float,
-    r2: float,
-    base_color: Tuple[int, int, int],
-    palette: Palette,
-    outline_width: int = 3,
-    draw_hand: bool = False,
-) -> None:
-    dx, dy = p2[0] - p1[0], p2[1] - p1[1]
-    dist = max(1e-4, math.hypot(dx, dy))
-    nx, ny = -dy / dist, dx / dist
-    poly = [
-        (p1[0] + nx * r1, p1[1] + ny * r1),
-        (p2[0] + nx * r2, p2[1] + ny * r2),
-        (p2[0] - nx * r2, p2[1] - ny * r2),
-        (p1[0] - nx * r1, p1[1] - ny * r1),
-    ]
-    shadow_col = mix_rgb(base_color, palette.shadow, 0.45)
-    draw.polygon(poly, fill=base_color + (255,))
-    draw.ellipse([p1[0] - r1, p1[1] - r1, p1[0] + r1, p1[1] + r1], fill=base_color + (255,))
-    draw.ellipse([p2[0] - r2, p2[1] - r2, p2[0] + r2, p2[1] + r2], fill=base_color + (255,))
-    shadow_poly = [(p1[0], p1[1]), (p2[0], p2[1]), (p2[0] - nx * r2, p2[1] - ny * r2), (p1[0] - nx * r1, p1[1] - ny * r1)]
-    draw.polygon(shadow_poly, fill=shadow_col + (185,))
-    draw.line([(p1[0] + nx * r1 * 0.88, p1[1] + ny * r1 * 0.88), (p2[0] + nx * r2 * 0.88, p2[1] + ny * r2 * 0.88)], fill=palette.rim_light + (210,), width=max(2, outline_width))
-    draw.line(poly + [poly[0]], fill=palette.ink + (255,), width=outline_width)
-    if draw_hand:
-        hr = r2 * 1.15
-        draw.ellipse([p2[0] - hr, p2[1] - hr, p2[0] + hr, p2[1] + hr], fill=base_color + (255,), outline=palette.ink + (255,), width=max(2, outline_width - 1))
 
 
 class ParticleSystem:
@@ -546,8 +462,6 @@ class ParticleSystem:
 
 
 class FilmAssembler:
-    """Streams rendered PIL frames directly to FFmpeg with vignette and transitions."""
-
     def __init__(self, output_mp4: str, width: int = 1280, height: int = 692, fps: int = 24, crf: int = 20):
         self.output_mp4 = output_mp4
         self.w = width

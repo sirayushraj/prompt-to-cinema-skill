@@ -55,12 +55,13 @@ prompt-to-cinema-skill/
 ├── README.md                               # Documentation & install instructions
 ├── LICENSE                                 # MIT License
 ├── references/
-│   ├── cinematography-bible.md             # 7-shot arc, camera easing, palettes, transitions
-│   └── character-and-world-craft.md        # Articulated rigs, 3-tone cel shading, 4-layer depth
+│   ├── cinematography-bible.md             # 5-to-9 shot arc, camera easing, palettes, transitions
+│   └── animation-and-canvas-craft.md       # Pure-code Canvas/SVG/Three.js & A24 kinetic motion
 ├── assets/
 │   └── cinema-player-template.html         # Single-file HTML cinema player with film grain
 └── scripts/
-    ├── cinema_engine.py                    # 2D animation, parallax, lighting & FFmpeg pipe
+    ├── render_canvas_film.py               # Headless Browser (Canvas/SVG/WebGL) -> FFmpeg capturer
+    ├── cinema_engine.py                    # No-browser Python atmospheric & kinetic fallback
     ├── sound_engine.py                     # Zero-dependency stereo soundtrack & foley synth
     └── package_html_cinema.py              # Standalone HTML packager CLI
 ```
