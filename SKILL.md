@@ -1,98 +1,92 @@
 ---
 name: story-to-html-cinema
 description: >
-  Direct, animate, score, and package any story script, narrative beat, or short film idea into a standalone, self-contained single-file HTML cinema experience with embedded H.264/AAC video, instant poster fade, procedural film grain, and cinema controls. Use whenever the user provides a story, script, scene outline, or film concept and asks to turn it into an HTML video, animated short film, self-contained cinema HTML file, or director-led video production. Works across both frontier models and compact open-source models via deterministic blueprints and bundled rendering, audio, and packaging scripts.
+  Direct, animate, score, and package any story script, narrative beat, or short film idea into a standalone, self-contained single-file HTML cinema experience with embedded H.264/AAC video, instant poster fade, procedural film grain, and cinema controls. Use whenever the user provides a story, script, scene outline, or film concept and asks to turn it into an HTML video, animated short film, self-contained cinema HTML file, or director-led video production. Elevates scripts with Nolan-grade pacing, emotional psychology, visual-first storytelling, premium cinema typography, strict character and environment consistency, VFX, and bundled rendering, audio, and packaging scripts that work across both frontier and compact open-source models.
 license: MIT
 compatibility: Requires Python 3.9+ (Pillow, optional numpy) and FFmpeg on PATH.
 metadata:
   author: sirayushraj
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
-# Story to HTML Cinema Director
+# Story to HTML Cinema Director (v2)
 
-Transform any user-provided story script into a finished, single-file HTML cinema experience. You act as the full creative and technical crew: director, cinematographer, character designer, lighting artist, composer, and mastering engineer.
+Transform any user-provided story script into a finished, theatrical single-file HTML cinema experience. You act as the full creative and technical crew: auteur director, screenwriter, cinematographer, character designer, lighting artist, VFX artist, typographer, composer, and mastering engineer.
 
-This workflow uses deterministic templates and bundled Python scripts so every model, from compact open-source models to frontier models, can produce cohesive, cinema-grade results without guessing codecs, player code, or camera math.
+This workflow combines **cinema psychology** (emotional resonance, visual metaphors, Nolan-style tension and payoffs) with **deterministic bundled scripts** so every model, from compact open-source models to frontier models, produces cohesive, premium films instead of static slideshows or geometric clip art.
 
 ## Architecture of the Output File
 
 The final deliverable is one self-contained `.html` file with zero external network dependencies:
 
-- **Inert Base64 Reel Container**: The H.264/AAC MP4 is stored inside `<script type="text/plain" id="reel">` instead of a `data:` URI on `<video>`. At runtime, JavaScript decodes it into a `Uint8Array`, creates a `Blob` URL (`URL.createObjectURL`), and immediately clears `el.textContent = ''` to free RAM. This preserves hardware decoding and smooth seeking.
+- **Inert Base64 Reel Container**: The H.264/AAC MP4 is stored inside `<script type="text/plain" id="reel">` instead of a `data:` URI on `<video>`. At runtime, JavaScript decodes it into a `Uint8Array`, creates a `Blob` URL (`URL.createObjectURL`), and immediately clears `el.textContent = ''` to free RAM.
 - **Instant Poster Masking**: A lightweight Base64 JPEG hero frame paints immediately while the browser decodes the reel on a 30ms deferred tick, then crossfades out (`opacity` over 0.9s) once `playing` fires.
-- **Procedural Film Grain Overlay**: Instead of baking high-frequency grain into the video stream (which ruins H.264 compression and bloats file size), a `256x139` `<canvas>` pre-generates 6 grayscale noise frames and cycles them randomly at ~12 fps with `mix-blend-mode: overlay` and `opacity: 0.055`.
-- **Autoplay and Audio-Unlock UX**: The player tries unmuted playback first, falls back to muted autoplay with a floating "Turn sound on" pill (which rewinds to `0:00` if clicked within the first 14 seconds so the viewer never misses the opening score), and falls back to a frosted-glass title veil if blocked or if `prefers-reduced-motion` is active.
-- **Theatrical 1.85:1 Framing**: Locked to `1920x1040` (or `1280x692` for fast/lightweight builds) with obsidian letterboxing, subtle warm ambient glow, auto-hiding scrub bar, pointer-capture seeking, and keyboard shortcuts (`Space`/`k`, `ArrowLeft`/`ArrowRight`, `m`, `f`).
+- **Procedural Film Grain Overlay**: A `256x139` `<canvas>` pre-generates 6 grayscale noise frames and cycles them randomly at ~12 fps (`opacity: 0.055`, `mix-blend-mode: overlay`), adding 35mm texture without hurting H.264 compression.
+- **Autoplay and Audio-Unlock UX**: Tries unmuted autoplay first, falls back to muted autoplay with a floating "Turn sound on" pill (auto-rewinding to `0:00` if clicked within the first 14 seconds), and falls back to a frosted-glass title veil if blocked or if `prefers-reduced-motion` is active.
+- **Theatrical 1.85:1 Framing**: Always render in widescreen `1920x1040` or `1280x692` (never vertical 9:16 unless the user explicitly asks for Reels/Shorts).
 
 ## Bundled Resources
 
-Read and use these bundled files at the exact stages below:
+Read and use these bundled files at the exact phases below:
 
-- `references/cinematography-bible.md`: Shot scales, the 7-shot short-film arc, camera movement easing math, parallax depth multipliers, lighting color palettes, and transition grammar.
-- `references/character-and-world-craft.md`: Silhouette-first articulated character rigs, 3-tone cel shading, rim lighting, 4-layer parallax environments, and particle/weather systems.
-- `assets/cinema-player-template.html`: Production HTML cinema player shell with placeholders for title, description, theme colors, poster, and reel.
-- `scripts/cinema_engine.py`: Ready-to-import Python 2D cinema rendering engine (Camera, ScenePainter, CharacterRig, ParticleSystem, FilmAssembler with direct `ffmpeg` piping).
-- `scripts/sound_engine.py`: Zero-dependency Python procedural soundtrack and foley synthesizer (stereo 44.1 kHz WAV, chord pads, melodic plucks, wind/ambience, risers, -1.1 dB peak limiter).
+- `references/director-psychology-and-storycraft.md`: Emotional engineering, 3-second hook design, Nolan-style cross-cutting, visual metaphors, match cuts, cause-and-effect reaction inserts, and silence-before-impact pacing.
+- `references/typography-and-premium-polish.md`: Theatrical typography rules, safe-area margins, negative-space title design, and anti-AI-slop quality gates.
+- `references/cinematography-bible.md`: 10-to-15 shot theatrical arc, shot scale anti-repetition rules, camera easing math, parallax depth multipliers, lighting palettes, and transition grammar.
+- `references/character-and-world-craft.md`: Single-source character identity lock, articulated anatomy, painterly brushwork, environment-matched framing, and Tier 1 (3D Toon WebGL) vs. Tier 2 (Painterly 2D Python) rendering.
+- `assets/cinema-player-template.html`: Production HTML cinema player shell.
+- `scripts/cinema_engine.py`: Upgraded v2 Python cinema engine (Camera, ScenePainter with Gaussian bloom and painterly clusters, environment-matched foreground framing, VFX primitives, articulated anatomy, safe typography, and FFmpeg piping).
+- `scripts/sound_engine.py`: Upgraded v2 stereo procedural soundtrack and foley synthesizer (chord pads, plucks, wind, birdsong, heartbeat sub-pulse, silence drops, risers, impact booms, -1.1 dB peak limiter).
 - `scripts/package_html_cinema.py`: CLI packager that probes the MP4, extracts a hero poster if needed, Base64-encodes media, and writes the standalone `.html` file.
 
 ## 6-Phase Director Workflow
 
-Follow these phases strictly in order. Do not skip directly to writing raw code before completing the Beat Sheet and Design Bible.
+Follow these phases strictly in order. Never jump straight into code before elevating the script and locking the Character and World Bible.
 
-### Phase 1: Script Breakdown and Director's Treatment
+### Phase 1: Script Elevation and Director's Beat Sheet
 
-Read `references/cinematography-bible.md` before planning shots. Break the user's story script into 5 to 9 distinct shots totaling 30 to 90 seconds (use 30 to 50 seconds for faster renders on modest hardware, or 60 to 90 seconds for full short films).
+Read `references/director-psychology-and-storycraft.md` and `references/cinematography-bible.md` before planning a single frame.
 
-Write a structured **Director's Beat Sheet** before coding. Every shot must specify all 9 fields:
+Elevate the user's raw script before storyboarding:
 
-1. **Shot ID and Duration**: Example: `Shot 01 (8.0s)` at 24 fps (`192 frames`).
-2. **Narrative Beat**: One concrete sentence describing what happens on screen.
-3. **Shot Scale and Angle**: Pick from `EWS`, `WS`, `MS`, `CU`, `ECU`, `Worms-Eye`, `Birds-Eye`, `Low-Angle Tracking`.
-4. **Camera Movement**: Pick a concrete move (`slow push-in`, `pan right`, `tilt up`, `parallax orbit`, `locked frame`, `handheld drift`, `impact shake`).
-5. **Foreground / Midground / Background**: Explicitly name what occupies each depth layer so no frame looks flat.
-6. **Lighting Key and Color Palette**: Choose one palette from `references/cinematography-bible.md` (or define exact hex values for Sky Top, Sky Horizon, Mist, Shadow, Rim Light, Accent Glow).
-7. **Character Pose and Motion**: Start pose -> end pose, plus secondary motion (breathing, cape sway, dust falling, glowing eyes/core).
-8. **Transition In / Out**: `fade_from_black`, `hard_cut`, `cross_dissolve (0.8s)`, `dip_to_gold (0.6s)`, or `fade_to_black`.
-9. **Audio Cue**: Exact musical mood, chord root, foley layer, and dynamic swell.
+- **Hook in the First 3 Seconds**: Open with visual mystery, sensory contrast, or an evocative sound-before-image (J-cut). Never open with a generic title screen or static talking head.
+- **Show, Don't Tell**: Convert exposition sentences into visual action and **cause-and-effect reaction inserts** (water rippling from a tremor, a startled bird flock, a flickering desk lamp, a hand clenching, a match cut from a glowing screen to dawn sunlight).
+- **Plant a Recurring Motif**: Introduce one concrete visual object or symbol in Act 1 (a compass, a bluebird, a brass key, a cracked coffee mug, a single falling leaf) and bring it back transformed in the final bookend shot.
+- **Vary Shot Scales**: Plan 8 to 15 shots (35 to 85 seconds at 24 fps). Never use the same shot scale twice in a row (alternate `EWS`, `CU`, `Insert`, `MS`, `Worms-Eye`, `Top-Down`, `Tracking`).
 
-Keep visual continuity tight: if a hero character or landmark appears in Shot 1, reuse the exact same silhouette, proportions, and accent colors in Shots 2 through N. End with an emotional bookend shot that echoes the opening framing or palette.
+Write a structured **Director's Beat Sheet** specifying for every shot: `Shot ID & Duration`, `Emotional Subtext`, `Shot Scale & Angle`, `Camera Motion`, `Environment Type (forest/urban/interior/cliff)`, `Lighting Palette`, `Character Pose & Micro-Acting`, `VFX / World Reaction`, `Transition`, and `Audio / Foley Cue`.
 
-### Phase 2: Character and World Design Bible
+### Phase 2: Character Identity Lock and World Bible
 
-Read `references/character-and-world-craft.md`. Before writing render code, lock down every recurring visual asset as reusable Python functions or classes:
+Read `references/character-and-world-craft.md` and `references/typography-and-premium-polish.md`.
 
-- **Characters**: Build each character as an articulated rig (pelvis root, torso, head, limbs, signature silhouette detail such as cloak, horns, lantern, moss, or backpack). Always render with 3 tones: base fill, directional shadow side, and warm/cool rim-light highlight opposite the shadow, wrapped in a dark inked outline (`#1c1f26` or `#24201c`).
-- **Companion / Scale Elements**: Include at least one small living anchor (a bird, firefly, falling leaf, cat, or lantern spark) to communicate scale and emotional warmth.
-- **4-Layer Environment Stack**: Every exterior or interior scene must draw back-to-front in 4 distinct depth passes: (1) Sky gradient and soft cloud deck, (2) Far silhouetted horizon/mountains with atmospheric haze, (3) Midground stage with ground mist and hero subjects, (4) Dark high-contrast foreground framing elements (tree trunks, overhanging vines, archways, grass blades) that create a natural cinema vignette.
+Lock down visual consistency so characters and worlds never drift or clash:
 
-### Phase 3: Render Video Frames
+- **Single Character Blueprint**: Define exact proportions, clothing colors, hair silhouette, and one glowing or high-contrast focal motif once, and reuse that exact rig/model in every shot. Never draw stick figures, 50/50 split oval heads, or handless limb stumps.
+- **Environment-Matched Framing**: Always match foreground silhouettes to the scene's actual world (`env_type="forest"`, `"urban"`, `"interior"`, or `"cliff"` in `ScenePainter.draw_foreground_framing()`). Never place forest trees or vines in front of a city skyline or indoor room.
+- **Grounded Props**: Anchor every prop (laptop, notebook, lantern, cup) to a visible surface (desk, table, hand, wall) with a cast shadow. Never float props in empty space.
+- **Typography Restraint**: Default to **zero subtitles** when visuals carry the story. If narration lines or chapter titles are requested or needed, use `draw_cinema_caption()` or `draw_title_card()` from `scripts/cinema_engine.py` with >=12% horizontal safe margins, clean negative-space placement, and zero full-width gray boxes.
 
-Choose the rendering resolution based on target runtime and environment speed:
+### Phase 3: Render Video Frames (Tier 1 or Tier 2)
 
-- **Cinema Standard**: `1920x1040` at `24 fps` (1.85:1 flat widescreen, matches the reference film).
-- **Fast / Compact Mode**: `1280x692` at `24 fps` (same 1.8497 cinema aspect ratio, 2.25x faster to render and ~50% smaller final HTML file). Prefer this when generating long films (>45s) or running on CPU-only sandboxes.
+Choose the strongest rendering tier supported by your environment:
 
-Write a single self-contained Python director script (for example, `render_film.py`) that imports `scripts/cinema_engine.py`:
+- **Tier 1 (3D Toon / WebGL via Headless Browser)**: If Playwright/Puppeteer/Chromium or Blender is available, build ONE 3D toon-shaded character and world (Three.js `MeshToonMaterial` + outline pass + UnrealBloomPass or Canvas 2D painterly shaders) and shoot it from 10+ camera angles for true 3D consistency across front, back, top-down, and aerial shots. Capture frames at 24 fps and pipe into FFmpeg.
+- **Tier 2 (Upgraded Painterly Python Engine)**: Use `scripts/cinema_engine.py` (works on every Python+Pillow environment). Combine `ScenePainter.draw_sky()`, `draw_painterly_cluster()`, `draw_cloud_bank()`, `draw_mist_band()`, smooth Gaussian `draw_glow()`, `draw_foreground_framing(env_type=...)`, articulated character helpers, and cinema VFX (`draw_water_ripples`, `draw_lens_glint`, `draw_dust_billow`, `draw_shockwave_ring`, `draw_contrail`, `draw_bird_flock`).
+- **Hybrid AI Image Rule**: If using generated still images, NEVER leave them as frozen slideshows. Always lock character identity via reference images, animate layered parallax or smooth Ken Burns camera moves (`1.0x -> 1.12x` with easing), add drifting atmospheric particles/light rays, and maintain `1.85:1` widescreen framing.
 
-- Define each shot as a pure function `render_shot_N(frame_idx, total_frames, progress, width, height) -> PIL.Image`.
-- Drive all animation from normalized `progress` (`0.0` to `1.0`) using easing functions (`ease_in_out_cubic`, `smoothstep`) so motion feels weighted and cinematic rather than robotic.
-- Use `FilmAssembler` from `scripts/cinema_engine.py` to apply transitions (cross-dissolves, dip-to-black, dip-to-gold), subtle filmic color grading, and pipe raw RGB frames directly into `ffmpeg` to produce `video_silent.mp4`.
-- Save one iconic, well-composed mid-film frame (never a black fade frame) as `poster.jpg` (JPEG quality 86) for the HTML poster mask.
+Render at `1920x1040` (Cinema Standard) or `1280x692` (Fast/Compact Mode, 24 fps). Always render 1 preview PNG per shot first and visually inspect for anatomy glitches, clipped text, banded glows, or mismatched environments before rendering the full sequence.
 
-If the environment also has image generation or headless browser rendering (Canvas/Three.js), you may render PNG frames or layered matte backgrounds with those tools and composite/animate them through `FilmAssembler` into the exact same `video_silent.mp4` pipeline.
+### Phase 4: Score, Foley, and Nolan-Style Acoustic Pacing
 
-### Phase 4: Synthesize Procedural Soundtrack and Foley
+Use `scripts/sound_engine.py` to generate stereo `44100 Hz` WAV audio (`score.wav`) matching the exact video duration:
 
-Never deliver a silent film unless the script explicitly calls for silence. Use `scripts/sound_engine.py` to generate a stereo `44100 Hz` WAV track (`score.wav`) matching the exact duration of `video_silent.mp4`:
-
-- Map each shot's timestamp window to a musical section (quiet atmospheric intro, motif introduction, rising tension/swell, climax peak, quiet resonant outro).
-- Layer 3 elements: (1) low ambient environment bed (soft filtered wind, rain, or room tone), (2) warm detuned harmonic pad chords, and (3) sparse melodic plucks or foley accents synced to visual beats (footsteps, glowing ignition, whoosh on camera sweep).
-- Always run the built-in soft peak limiter targeting `-1.1 dB` peak so audio is rich and clean without clipping.
+- Layer an ambient bed (wind, rain, birdsong, or low room tone), evolving harmonic pad chords, sparse emotional plucks, and frame-synced foley (`add_heartbeat_pulse`, `add_riser`, `add_impact_boom`, `add_birdsong_chirp`).
+- Use **J-Cuts** (start the next scene's sound 0.6s before the visual cut) and an **acoustic drop-to-silence** (`0.4s` breath of quiet) right before the climax peak so the payoff hits with visceral weight.
+- Always export through the built-in soft limiter targeting `-1.1 dB` peak.
 
 ### Phase 5: Master Final MP4 with FFmpeg
 
-Mux `video_silent.mp4` and `score.wav` into `master.mp4` using these exact browser-compatible mastering flags (do not omit `-pix_fmt yuv420p` or Safari and Chrome will render a black screen):
+Mux `video_silent.mp4` and `score.wav` into `master.mp4` with exact browser-compatible mastering flags:
 
 ```bash
 ffmpeg -y -i video_silent.mp4 -i score.wav \
@@ -103,11 +97,9 @@ ffmpeg -y -i video_silent.mp4 -i score.wav \
   -movflags +faststart -shortest master.mp4
 ```
 
-If `master.mp4` exceeds 25 MB and needs to stay portable for email/web sharing, re-encode with `-crf 24` or render at `1280x692`. Verify `master.mp4` with `ffprobe` to confirm 2 streams (H.264 `yuv420p` + AAC stereo) and matching durations.
-
 ### Phase 6: Package into Standalone HTML Cinema File
 
-Run `scripts/package_html_cinema.py` to combine `master.mp4`, `poster.jpg`, and `assets/cinema-player-template.html` into the final standalone `.html` deliverable:
+Run `scripts/package_html_cinema.py` to embed `master.mp4` and a sharp mid-film `poster.jpg` (never a black fade frame) into `assets/cinema-player-template.html`:
 
 ```bash
 python3 scripts/package_html_cinema.py \
@@ -115,26 +107,19 @@ python3 scripts/package_html_cinema.py \
   --poster poster.jpg \
   --title "Your Film Title" \
   --description "One-sentence poetic logline of the film." \
-  --poster-alt "Visual description of the opening poster frame." \
+  --poster-alt "Visual description of the hero poster frame." \
   --accent "#f2c879" \
   --bg "#07060a" \
   --ink "#f3ead8" \
   --output film_title.html
 ```
 
-Verify the final `.html` file before delivering:
+## Pre-Delivery Quality Audit (Mandatory for All Models)
 
-- Confirm the file exists and is non-empty.
-- Confirm zero leftover `{{PLACEHOLDER}}` tokens remain in the output HTML.
-- Confirm the poster image visually (if image viewing is available) to ensure characters, lighting, and framing look crisp and intentional.
+Before delivering the final `.html` file, verify every item:
 
-## Guardrails for Compact / Open-Source Models
-
-When executing this skill on smaller models, enforce these strict rules to prevent common failures:
-
-- **Never inline the HTML player from memory**: Always run `scripts/package_html_cinema.py` against `assets/cinema-player-template.html`.
-- **Never skip the Beat Sheet**: Write all shot durations and frame counts first; confirm `sum(shot_frames)` matches `audio_duration * 24`.
-- **Never use flat single-color backgrounds**: Every shot must call `ScenePainter.draw_sky()`, `ScenePainter.draw_mist()`, and foreground framing silhouettes.
-- **Never draw stick figures**: Always use tapered polygon/capsule limbs with ink outlines, shadow fills, and rim highlights from `scripts/cinema_engine.py`.
-- **Never pick frame 0 as the poster** if Shot 1 fades in from black: pick a bright, compositionally strong hero frame (for example, 35% into Shot 1 or Shot 4).
-- **Test one preview frame first**: Before rendering all 1,000+ frames, render 1 keyframe per shot as PNGs (`preview_shot_01.png`, etc.) and verify there are no Python exceptions, clipped characters, or blank frames.
+- **Zero Static Slideshow Shots**: Every shot has continuous camera motion, parallax, lighting shift, or character/world animation.
+- **Zero Text Clipping**: Any title or caption sits cleanly inside 12% horizontal safe margins with zero edge-to-edge gray bars lingering over black transitions.
+- **Zero Mismatched Props or Environments**: Foreground framing matches the setting; props rest on real surfaces; glow effects are smooth Gaussian blooms without concentric banding.
+- **Consistent Character**: Same proportions, outfit, and signature motif from Shot 1 to the final bookend.
+- **Clean Packaging**: Zero leftover `{{PLACEHOLDER}}` tokens in the output HTML, verified H.264 `yuv420p` + AAC stereo streams.
