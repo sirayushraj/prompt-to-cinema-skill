@@ -1,71 +1,32 @@
-# Prompt to Cinema Skill (`story-to-html-cinema`)
+# Prompt-to-Cinema v2.0 + `/edit` Pro Reel Editor
 
-Turn any story script, narrative beat, or short film idea into a **standalone, self-contained single-file HTML cinema experience** — complete with automated AI direction, original character rigs, 4-layer parallax environments, camera motion, lighting palettes, procedural stereo soundtrack, H.264/AAC mastering, and a theatrical film-grain web player.
+A **universal, model-agnostic AI filmmaking & reel-editing skill** engineered to work reliably on **every AI model**—from compact 7B open-weight local models to frontier models—with **zero AI image generation**.
 
-Designed to work reliably across both **frontier models** and **compact open-source models** via deterministic cinematography blueprints and bundled Python scripts.
+## What's New in v2.0
 
-## Install
+1. **Universal Declarative JSON Contract (`schemas/film.schema.json`)**: Models never hand-code 500 lines of raw Pillow geometry. Any model emits a strict `film.json` validated by `scripts/validate_storyboard.py` (enforcing shot-scale variety, hard-cut rhythm, camera angles, emotional arcs, and twists).
+2. **Script-Driven Character Voices & 60fps Lip-Sync (`scripts/voice_engine.py`)**: Cast every character by `gender` (`male`/`female`/`neutral`), `age` (`child`/`young_adult`/`adult`/`elder`), and `emotion`. Auto-detects `edge-tts`, `piper`, macOS `say`, or `espeak-ng` with a built-in NumPy formant vocal fallback—automatically generating 60fps mouth-openness envelopes and `-7.5 dB` music sidechain ducking.
+3. **60fps Supersampled Cinema Engine (`scripts/cinema_engine.py`)**: Implements the full articulated `CharacterRig` (6 facings, 9 poses, 9 facial emotions, natural blinking, cloth sway, lip-sync), 2× SSAA anti-aliasing, 7 painterly environments, volumetric god rays, Gaussian bloom, and foreground bokeh. Includes a WebGL2 toon shader template (`assets/webgl-toon-renderer.html`) for headless Chromium hosts.
+4. **Vectorized NumPy Audio & Foley (`scripts/sound_engine.py`)**: 50–100× faster soundtrack generation with Schroeder stereo hall reverb, felt-piano/orchestral pads, procedural Foley (`rain`, `footsteps`, `heartbeat`, `thunder`, `wind`, `water_ripple`, `whoosh`, `impact_boom`), and sidechain voice ducking.
+5. **Automated Visual & Audio QA Gate (`scripts/qa_audit.py`)**: Generates a 3×3 contact sheet and checks motion delta, inter-shot diversity, contrast, `yuv420p` compatibility, and A/V duration parity before delivery.
+6. **NEW `/edit` Pro Reel Editor (`reel-editor/SKILL.md` + `scripts/analyze_video.py` + `scripts/reel_editor.py`)**: Upload any raw video and type `/edit` to analyze the script/silences first, plot a tasteful `edit_plan.json`, and render a 60fps post-ready reel with a 0–3s viral hook, curated designer typography, word-highlighted safe-zone captions, micro zoom-punches, filmic color grading, and `-14 LUFS` vocal polish.
 
-### Option 1: One-Line CLI (`npx skills`)
+## Quick Start
 
-Works with Claude Code, Cursor, Codex, Gemini CLI, Windsurf, GitHub Copilot, and any [Agent Skills](https://agentskills.io/home)-compatible tool (requires Node.js 22+):
-
+### Cinema Mode (Prompt -> 60fps HTML Short Film)
 ```bash
-npx skills add sirayushraj/prompt-to-cinema-skill
+python3 scripts/validate_storyboard.py examples/sample_film.json
+python3 scripts/render_from_json.py --film examples/sample_film.json --outdir build_demo --fps 60 --ssaa 2
 ```
 
-To install globally across all projects:
-
+### `/edit` Mode (Uploaded Video -> 60fps Post-Ready Reel)
 ```bash
-npx skills add sirayushraj/prompt-to-cinema-skill -g
+python3 scripts/analyze_video.py my_raw_reel.mp4 --outdir edit_work
+# Plot edit_plan.json from video_analysis.json, then render:
+python3 scripts/reel_editor.py --plan edit_plan.json --output edited_reel_60fps.mp4
 ```
-
-### Option 2: Paste into Any AI Assistant
-
-Give your AI assistant this link and prompt:
-
-> Install the skill from `https://github.com/sirayushraj/prompt-to-cinema-skill`
-
-### Option 3: Manual / Local Open-Source Models
-
-Clone the repo into your agent's skills directory (for example `.agents/skills/story-to-html-cinema/` or `.claude/skills/story-to-html-cinema/`):
-
-```bash
-git clone https://github.com/sirayushraj/prompt-to-cinema-skill.git
-```
-
-For local LLMs without native skill discovery, load `SKILL.md` into your system prompt and make the `references/`, `assets/`, and `scripts/` folders available in the working directory.
 
 ## Requirements
-
-- **Python 3.9+** with `Pillow` (`pip install pillow`; optional `numpy` for faster gradients and vignetting)
-- **FFmpeg** (`ffmpeg` and `ffprobe` on `PATH`) for H.264/AAC cinema mastering
-
-## Example Prompt
-
-Once installed, trigger it with any story or script:
-
-> Use `story-to-html-cinema` to turn this script into a 40-second standalone HTML short film: At twilight, a lone lantern-keeper on a stormy sea cliff lights an ancient brass beacon; the beam cuts through the fog and awakens a glowing whale beneath the waves, which breaches into the starlit sky before diving back into calm water.
-
-## Repository Structure
-
-```text
-prompt-to-cinema-skill/
-├── SKILL.md                                # Skill entry point & 6-phase director pipeline
-├── README.md                               # Documentation & install instructions
-├── LICENSE                                 # MIT License
-├── references/
-│   ├── cinematography-bible.md             # 5-to-9 shot arc, camera easing, palettes, transitions
-│   └── animation-and-canvas-craft.md       # Pure-code Canvas/SVG/Three.js & A24 kinetic motion
-├── assets/
-│   └── cinema-player-template.html         # Single-file HTML cinema player with film grain
-└── scripts/
-    ├── render_canvas_film.py               # Headless Browser (Canvas/SVG/WebGL) -> FFmpeg capturer
-    ├── cinema_engine.py                    # No-browser Python atmospheric & kinetic fallback
-    ├── sound_engine.py                     # Zero-dependency stereo soundtrack & foley synth
-    └── package_html_cinema.py              # Standalone HTML packager CLI
-```
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+- **Python 3.9+** with `Pillow` and `numpy` (`pip install pillow numpy jsonschema`)
+- **FFmpeg & FFprobe** (with `libass` for `/edit` kinetic typography)
+- **Optional Neural Voices**: `pip install edge-tts` (recommended for ultra-realistic male/female/elder/child voices) or local `piper` / `espeak-ng`.

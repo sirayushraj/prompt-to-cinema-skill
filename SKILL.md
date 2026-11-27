@@ -1,127 +1,97 @@
 ---
 name: story-to-html-cinema
 description: >
-  Direct, animate, score, and package any story script, narrative beat, or short film idea into a standalone, self-contained single-file HTML cinema experience with embedded H.264/AAC video, instant poster fade, procedural film grain, and cinema controls. 100% pure-code animation workflow (no AI image slideshows) using Headless Browser HTML5 Canvas/SVG/Three.js WebGL shaders or atmospheric Python kinetic motion, engineered to work reliably across both frontier models and compact open-source models.
+  Universal, model-agnostic 60fps AI film director and /edit pro reel editor. Works across every AI model from compact 7B open-weight models to frontier models with ZERO AI image generation. Turns even a 1-sentence script into a deeply emotional, 60fps standalone HTML cinema short with male/female/age-cast character voices, lip-sync, plot twists, camera control, character consistency, vectorized Foley/score, and automated visual QA. Also handles /edit requests to analyze user-uploaded videos and edit them into post-ready 60fps reels with viral hooks, curated typography, word-highlighted safe-zone captions, zoom punches, and vocal polish.
 license: MIT
-compatibility: Requires Python 3.9+ (Pillow, optional playwright/numpy) and FFmpeg on PATH.
+compatibility: Requires Python 3.9+ (Pillow, numpy, optional jsonschema) and FFmpeg/FFprobe on PATH. Optional TTS (edge-tts, piper, macOS say, or espeak-ng) with built-in formant vocal fallback.
 metadata:
   author: sirayushraj
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
-# Story to HTML Cinema Director (Pure Code Edition)
+# Story-to-HTML-Cinema v2.0 & `/edit` Pro Reel Editor
 
-Transform any user-provided story script into a finished, single-file HTML cinema experience using **100% pure-code animation**. You act as the full creative and technical crew: director, cinematographer, animator, lighting artist, typographer, composer, and mastering engineer.
+You are a **professional film director, voice director, cinematographer, and short-form reel editor**. This skill is engineered to deliver consistent, smooth **60 fps** results on **every AI model**—whether a compact 7B open-weight model or a frontier model—by moving all pixel rendering, audio mixing, lip-sync, typography, and QA into deterministic bundled engines driven by strict JSON contracts.
 
-**Hard Rule - Real Animation Only**: Never use AI-generated still images or frozen photo slideshows (no Ken Burns zooming over static photos). Every frame must be genuinely animated in code at 24 fps with continuous motion, lighting shifts, and genre-appropriate visual craft.
+## Hard Rules (Never Violate)
 
-## Architecture of the Output File
+1. **Zero AI Image Generation**: Never generate or call any AI image generator. Every frame is rendered deterministically through the bundled 60fps cinema engine (`scripts/cinema_engine.py`, `assets/webgl-toon-renderer.html`) or edited directly from the user's uploaded video (`scripts/reel_editor.py`).
+2. **Route `/edit` Immediately**: If the user writes **`/edit`** or uploads a raw video asking to edit/polish a reel before posting, **jump directly to Mode B: `/edit` Pro Reel Editor** below (also mirrored in `reel-editor/SKILL.md`).
+3. **Never Hand-Code 500 Lines of Raw Pillow Geometry**: Always emit a validated `film.json` storyboard (for Cinema Mode) or `edit_plan.json` (for `/edit` Mode) and execute it with the bundled deterministic runners.
+4. **Real Character Voices, Not Just Background Music**: Always cast every speaking character with explicit `gender` (`male` | `female` | `neutral`), `age` (`child` | `young_adult` | `adult` | `elder`), and `tone`/`emotion`. Run `scripts/voice_engine.py` so characters speak with distinct voices, 60fps lip-sync, and automatic music sidechain ducking.
+5. **Show, Don't Tell (No Slideshow Captions in Cinema Mode)**: Keep `meta.allow_subtitles: false` in Cinema Mode unless the user explicitly asks for subtitles. Tell the story through camera angles, facial emotions, lighting shifts, and voiced dialogue.
 
-The final deliverable is one self-contained `.html` file with zero external network dependencies:
+---
 
-- **Inert Base64 Reel Container**: The H.264/AAC MP4 is stored inside `<script type="text/plain" id="reel">` instead of a `data:` URI on `<video>`. At runtime, JavaScript decodes it into a `Uint8Array`, creates a `Blob` URL (`URL.createObjectURL`), and immediately clears `el.textContent = ''` to free RAM.
-- **Instant Poster Masking**: A lightweight Base64 JPEG hero frame paints immediately while the browser decodes the reel on a 30ms deferred tick, then crossfades out (`opacity` over 0.9s) once `playing` fires.
-- **Procedural Film Grain Overlay**: A `256x139` `<canvas>` pre-generates 6 grayscale noise frames and cycles them randomly at ~12 fps (`opacity: 0.055`, `mix-blend-mode: overlay`), adding 35mm texture without hurting H.264 compression.
-- **Autoplay and Audio-Unlock UX**: Tries unmuted playback first, falls back to muted autoplay with a floating "Turn sound on" pill (auto-rewinding to `0:00` if clicked within the first 14 seconds), and falls back to a frosted-glass title veil if blocked or if `prefers-reduced-motion` is active.
-- **Theatrical 1.85:1 Framing**: Always render in widescreen `1920x1040` or `1280x692` (never vertical `9:16` unless explicitly requested).
+## Mode A: Prompt-to-Cinema (Short Script -> 60fps Emotional Short Film)
 
-## Bundled Resources
+Even if the user gives only a **1- or 2-sentence non-detailed prompt**, expand it into a gripping, deeply emotional film before writing any JSON.
 
-Read and use these bundled files at the exact stages below:
+### Phase 1: Story Expansion & Emotional Architecture
+Read `references/story-and-emotion-bible.md` and `references/cinematography-bible.md`. Expand the user's idea into:
+- **0–3s Opening Hook**: A visual mystery, striking sound, or unanswered question that hooks viewers immediately.
+- **Locked Character Bible**: Define every character's exact hex colors (`skin_hex`, `hair_hex`, `outfit_primary_hex`, `outfit_accent_hex`), `archetype`, `signature_prop`, and **Voice Profile** (`gender`, `age`, `tone`, `pitch_shift`, `speaking_rate`) so identity never drifts across shots.
+- **Emotional Arc & Midpoint Twist**: Plan a genuine emotional progression (e.g., `wonder -> tension -> shock -> catharsis`) and flag the twist shot with `"is_twist_moment": true` (paired with a lighting palette shift, Dutch tilt or impact shake, `twist_sting` music cue, and facial emotion shift).
+- **Accelerating Cut Rhythm**: Open with contemplative 4–6s establishing shots, tighten to 2–3s during tension/twist beats, and hold 6–8s on the emotional bookend. Use **`hard_cut`** on at least 2–3 transitions (never slow cross-dissolves on every shot).
 
-- `references/cinematography-bible.md`: Flexible 5-to-9 shot arc, emotional pacing, genre-fit visual storytelling, shot-scale anti-repetition, camera easing math, parallax depth multipliers, lighting palettes, and A24-style typography rules.
-- `references/animation-and-canvas-craft.md`: Pure-code animation guide for Headless Browser (HTML5 Canvas 2D / SVG / Three.js WebGL) and atmospheric Python kinetic motion, including the deterministic `window.renderFrame()` contract, character consistency, and grounded props.
-- `assets/cinema-player-template.html`: Production HTML cinema player shell.
-- `scripts/render_canvas_film.py`: Deterministic Headless Browser (Playwright/Chromium) frame capturer that steps `window.renderFrame(frame, totalFrames, timeSec)` at 24 fps and pipes straight into FFmpeg while saving `poster.jpg`.
-- `scripts/cinema_engine.py`: Clean no-browser Python fallback engine (Camera, ScenePainter with Gaussian bloom and environment-matched framing, safe-margin theatrical captions, particles, and FFmpeg piping).
-- `scripts/sound_engine.py`: Zero-dependency Python stereo soundtrack and foley synthesizer (chord pads, plucks, wind, risers, impact booms, silence drops, -1.1 dB peak limiter).
-- `scripts/package_html_cinema.py`: CLI packager that probes the MP4, embeds poster + reel, and writes the standalone `.html` file.
-
-## 6-Phase Pure-Code Director Workflow
-
-Follow these phases strictly in order. Never jump straight to code before completing the Beat Sheet and visual design.
-
-### Phase 1: Script Breakdown and Director's Treatment
-
-Read `references/cinematography-bible.md` before planning shots. Break the user's story script into 5 to 9 distinct shots totaling 30 to 75 seconds at 24 fps.
-
-Direct for emotional impact and genre honesty:
-
-- **Hook in the First 3 Seconds**: Open with atmospheric motion, lighting contrast, or visual tension rather than a blank title card.
-- **Strict Genre Fit**: Only use visual effects that naturally belong to the story's world (rain streaks, warm lamp glow, and rising steam for a human drama; mist, sunbeams, and drifting leaves for nature/fantasy; neon reflections for cyberpunk). Never inject random anime shockwaves or fantasy VFX into grounded stories.
-- **Vary Shot Scales**: Never repeat the same centered medium shot twice in a row. Alternate across `EWS`, `WS`, `MS`, `CU`, `Insert`, and bold angles.
-- **Emotional Bookend**: Plant one recurring visual motif or framing in Act 1 and return to it transformed in the final shot.
-
-Write a structured **Director's Beat Sheet** before coding specifying for every shot: `Shot ID & Duration`, `Narrative Beat & Emotion`, `Shot Scale & Angle`, `Camera Motion`, `Environment Type`, `Lighting Palette`, `Animated Elements`, `Transition`, and `Audio Cue`.
-
-### Phase 2: Visual Style and Consistency Lock
-
-Read `references/animation-and-canvas-craft.md`. Choose the strongest pure-code visual approach that fits your environment and the script:
-
-- **Primary (Headless Browser: HTML5 Canvas 2D / SVG / Three.js WebGL)**: Whenever Playwright/Chromium is available, build a deterministic `scene.html` exposing `window.renderFrame(frame, totalFrames, timeSec)`. Use rich Bézier curves, multi-stop `createRadialGradient` optical blooms, `ctx.shadowBlur`, layered parallax, animated silhouettes/characters, Three.js toon-shaded 3D worlds, or kinetic A24-style typography over living atmospheric backdrops.
-- **Fallback (No Browser Available - Python Atmospheric & Kinetic Motion)**: Use `scripts/cinema_engine.py` for atmospheric 4-layer landscapes, smooth Gaussian blooms, environment-matched foreground framing (`forest`, `urban`, `interior`, `none`), drifting particles, and crisp A24-style kinetic typography. **Never** draw crude geometric PIL human faces or handless stick-men; when portraying human stories without a browser, use evocative atmospheric silhouettes, grounded environmental close-ups (rainy windows, glowing lamps, horizons), and clean editorial typography.
-
-Lock one consistent color palette progression and prop/character silhouette across all shots, and ground every prop onto a visible surface with cast shadows.
-
-### Phase 3: Render Video Frames at 24 fps
-
-Use `1280x692` (fast/compact 1.85:1 cinema) or `1920x1040` (full HD 1.85:1 cinema) at `24 fps`:
-
-- **With Headless Browser (`scene.html`)**: Run `scripts/render_canvas_film.py`:
+### Phase 2: Author & Validate `film.json`
+Write `film.json` strictly matching `schemas/film.schema.json` (see `examples/sample_film.json` for a verified reference). Set `fps: 60` for buttery-smooth motion. Then run the mandatory cinema-grammar linter:
 
 ```bash
-python3 scripts/render_canvas_film.py \
-  --scene scene.html \
-  --width 1280 --height 692 --fps 24 --duration 40 \
-  --output video_silent.mp4 --poster poster.jpg
+python3 scripts/validate_storyboard.py film.json
 ```
 
-- **Without Headless Browser (`render_film.py`)**: Import `scripts/cinema_engine.py`, pipe frames through `FilmAssembler` to `video_silent.mp4`, and save a bright mid-film frame as `poster.jpg` (JPEG quality 86).
+If validation reports any errors (such as consecutive identical camera angles, fewer than 3 shot scales, fewer than 2 hard cuts, or missing character emotions), fix `film.json` and re-run until it prints `VALID`.
 
-Always render 1 preview frame per shot first to verify framing, motion, lighting, and zero clipped text before encoding the full film.
-
-### Phase 4: Synthesize Procedural Soundtrack and Foley
-
-Use `scripts/sound_engine.py` to generate a stereo `44100 Hz` WAV track (`score.wav`) matching the exact duration of `video_silent.mp4`:
-
-- Map each shot's timestamp window to an emotional musical arc (quiet ambient intro, harmonic motif, rising tension, optional `0.4s` pre-climax `add_silence_drop()`, climax swell/impact, quiet resonant outro).
-- Layer `add_wind_bed`, `add_pad_chord`, `add_pluck`, and `add_riser` / `add_impact_boom`, exporting through the `-1.1 dB` soft limiter.
-
-### Phase 5: Master Final MP4 with FFmpeg
-
-Mux `video_silent.mp4` and `score.wav` into `master.mp4` with exact browser-compatible mastering flags:
+### Phase 3: Render 60fps Voices, Ducked Score, Video, QA & Standalone HTML
+Run the unified deterministic pipeline:
 
 ```bash
-ffmpeg -y -i video_silent.mp4 -i score.wav \
-  -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p \
-  -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-  -crf 21 -preset medium -r 24 \
-  -c:a aac -b:a 160k -ar 44100 -ac 2 \
-  -movflags +faststart -shortest master.mp4
+python3 scripts/render_from_json.py \
+  --film film.json \
+  --outdir build_cinema \
+  --ssaa 2 \
+  --fps 60
 ```
 
-### Phase 6: Package into Standalone HTML Cinema File
+This single command executes the full studio pipeline automatically:
+1. **Voice Acting & Lip-Sync (`scripts/voice_engine.py`)**: Synthesizes male/female/age/emotion character dialogue via the best available host TTS (`edge-tts` -> `piper` -> macOS `say` -> `espeak-ng` -> built-in NumPy formant fallback) and writes `dialogue_timing.json` with 60fps mouth-openness envelopes.
+2. **Vectorized Score + Foley + Ducking (`scripts/sound_engine.py`)**: Synthesizes emotional chords, felt-piano melodies, procedural Foley (`rain`, `footsteps`, `heartbeat`, `wind`, `thunder`, `whoosh`, `impact_boom`), Schroeder stereo hall reverb, and automatic `-7.5 dB` sidechain ducking under dialogue.
+3. **60fps Supersampled Rendering (`scripts/cinema_engine.py`)**: Renders 2× SSAA cel-shaded frames with articulated `CharacterRig` (blinking, 9 emotions, cloth physics, 60fps lip-sync), 4-layer parallax environments, volumetric god rays, foreground bokeh, and filmic bloom directly into H.264 `yuv420p` `bt709`.
+4. **Automated QA Gate (`scripts/qa_audit.py`)**: Generates `qa_contact_sheet.jpg` and `qa_report.json` verifying stream parity, `yuv420p`, motion delta, shot diversity, and contrast. Inspect `qa_report.json` (and `qa_contact_sheet.jpg` if vision is available) before delivering.
+5. **Standalone HTML Packaging (`scripts/package_html_cinema.py`)**: Embeds `master.mp4` and `poster.jpg` into `assets/cinema-player-template.html` with live 12fps procedural film grain and theatrical controls.
 
-Run `scripts/package_html_cinema.py` to embed `master.mp4` and `poster.jpg` into `assets/cinema-player-template.html`:
+*(Optional Tier-1 WebGL Toon Backend: on hosts with headless Chromium/Playwright, you may render atmospheric 3D/GLSL toon plates via `assets/webgl-toon-renderer.html` using the same `film.json` palettes and camera motion.)*
+
+---
+
+## Mode B: `/edit` Pro Reel Editor (User-Uploaded Video -> Post-Ready 60fps Reel)
+
+Trigger this mode whenever the user types **`/edit`** or uploads a video to edit before posting to Instagram Reels, YouTube Shorts, or TikTok. Read `references/reel-editing-taste-bible.md`.
+
+### Step 1: Analyze the Uploaded Video & Understand the Script
+Never edit blindly. Run the analyzer first:
 
 ```bash
-python3 scripts/package_html_cinema.py \
-  --video master.mp4 \
-  --poster poster.jpg \
-  --title "Your Film Title" \
-  --description "One-sentence poetic logline of the film." \
-  --poster-alt "Visual description of the hero poster frame." \
-  --accent "#f2c879" \
-  --bg "#07060a" \
-  --ink "#f3ead8" \
-  --output film_title.html
+python3 scripts/analyze_video.py path/to/uploaded_video.mp4 --outdir edit_work
 ```
 
-## Pre-Delivery Audit
+Inspect `edit_work/video_analysis.json` (and `edit_work/analysis_contact_sheet.jpg` if vision is available). Understand:
+- What the speaker is actually saying (from `auto_transcript` or the user's pasted script).
+- The core emotional message, audience hook, and payoff/twist moment.
+- Where dead-air silences (`silence_intervals`) hurt retention.
 
-Verify before delivering the final `.html` file:
+### Step 2: Plot the Entire Edit (`edit_plan.json`)
+Write `edit_plan.json` matching `schemas/edit_plan.schema.json`:
+- **`taste_preset`**: Pick the aesthetic that fits the creator's tone (`editorial_minimal`, `bold_kinetic_reel`, `cinema_serif`, `high_contrast_creator`, or `warm_film`).
+- **`hook` (0–3s)**: Craft a punchy, curiosity-driven headline + optional subline + `whoosh` or `impact_boom` SFX so viewers stop scrolling immediately.
+- **`captions`**: Break the spoken script into crisp 3–6 word beats synced to timestamps, tagging 1–2 high-impact `emphasis_words` per line so they pop in the preset's accent color at 108% scale—automatically kept inside 9:16 Reels/Shorts safe zones!
+- **`zoom_punches`**: Place 2–5 smooth 60fps micro-zooms (`1.06`–`1.12`) on emotional peaks, twists, or key punchlines.
+- **`output`**: Default to `fps: 60`, `aspect: "9:16_reel"` (or `"native"` if landscape requested), and a tasteful `color_grade`.
 
-- **100% Real Animated Motion**: Zero AI still-image slideshows; every shot moves continuously at 24 fps.
-- **No Crude PIL Humans or Clashing VFX**: Characters and VFX match the genre naturally; no forest trees in city scenes and no floating props.
-- **Clean Safe-Margin Typography**: Zero edge-to-edge gray bars; any text stays inside 12% horizontal safe margins and fades cleanly before cuts.
-- **Valid Master & Packaging**: Confirmed H.264 `yuv420p` + AAC stereo streams and zero leftover `{{PLACEHOLDER}}` tokens in the output HTML.
+### Step 3: Render the Polished 60fps Reel
+```bash
+python3 scripts/reel_editor.py --plan edit_plan.json --output edited_reel_60fps.mp4
+```
+
+Verify the final reel with `scripts/qa_audit.py edited_reel_60fps.mp4 --outdir edit_work` to confirm crisp typography, 60fps smoothness, and `-14 LUFS` vocal loudness before delivering.

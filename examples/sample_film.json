@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "title": "The Last Lantern",
+    "logline": "In a rain-drenched coastal forest, a young woman follows a dying lantern to find her missing grandfather\u2014only to discover the light was never leading her to him.",
+    "fps": 60,
+    "width": 1280,
+    "height": 692,
+    "palette": "rainy_melancholy",
+    "render_tier": "python_ssaa",
+    "allow_subtitles": false
+  },
+  "story_arc": {
+    "hook": "A lone golden lantern flickers in a dark rainstorm as a distant voice calls her name.",
+    "conflict": "Mira searches the stormy coast convinced her grandfather is lost ahead of her.",
+    "twist": "At the cliff's edge she realizes the lantern's voice is a recorded compass he left to guide her back home.",
+    "resolution": "Dawn breaks through the storm as Mira raises the lantern and walks forward with quiet determination.",
+    "emotional_journey": [
+      "curiosity",
+      "melancholy",
+      "tension",
+      "shock",
+      "catharsis"
+    ]
+  },
+  "characters": [
+    {
+      "id": "mira",
+      "name": "Mira",
+      "archetype": "traveler_cloaked",
+      "voice": {
+        "gender": "female",
+        "age": "young_adult",
+        "tone": "warm",
+        "pitch_shift": 0.5,
+        "speaking_rate": 1.0
+      },
+      "appearance": {
+        "skin_hex": "#e8c4a6",
+        "hair_hex": "#231f28",
+        "outfit_primary_hex": "#2c4959",
+        "outfit_accent_hex": "#d97736",
+        "signature_prop": "lantern",
+        "height_scale": 1.0
+      }
+    },
+    {
+      "id": "elder_voice",
+      "name": "Grandfather",
+      "archetype": "narrator_only",
+      "voice": {
+        "gender": "male",
+        "age": "elder",
+        "tone": "dramatic",
+        "pitch_shift": -1.5,
+        "speaking_rate": 0.9
+      },
+      "appearance": {
+        "skin_hex": "#d8b498",
+        "hair_hex": "#cfd4dc",
+        "outfit_primary_hex": "#3b3a42",
+        "outfit_accent_hex": "#f2c879",
+        "signature_prop": "cloak",
+        "height_scale": 1.0
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "shot_01",
+      "duration_sec": 3.5,
+      "beat": "Extreme wide shot of a rain-swept misty forest at twilight; Mira's tiny golden lantern cuts through the dark trees.",
+      "is_twist_moment": false,
+      "shot_scale": "EWS",
+      "camera_angle": "eye_level",
+      "camera_move": "slow_push_in",
+      "camera_zoom_range": [
+        1.0,
+        1.12
+      ],
+      "environment": {
+        "setting": "misty_forest",
+        "weather": "rain",
+        "foreground_frame": "forest_trunks",
+        "micro_details": [
+          "falling rain streaks",
+          "swaying canopy vines",
+          "flickering amber lantern halo"
+        ]
+      },
+      "lighting_palette": "rainy_melancholy",
+      "actors": [
+        {
+          "character_id": "mira",
+          "x_norm": 0.45,
+          "y_norm": 0.78,
+          "facing": "three_quarter_right",
+          "emotion": "sorrow",
+          "pose_start": "walking",
+          "pose_end": "walking"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker_id": "mira",
+          "text": "Grandfather? Are you out here?",
+          "emotion": "sad",
+          "offset_sec": 0.6
+        }
+      ],
+      "transition_in": "fade_from_black",
+      "transition_out": "hard_cut",
+      "audio_cue": {
+        "music_mood": "melancholy_piano",
+        "chord_root_midi": 50,
+        "foley": [
+          "rain",
+          "footsteps"
+        ]
+      }
+    },
+    {
+      "id": "shot_02",
+      "duration_sec": 3.0,
+      "beat": "Tight close-up of Mira's face lit by warm lantern glow as she hears a familiar voice echo from the brass casing.",
+      "is_twist_moment": false,
+      "shot_scale": "CU",
+      "camera_angle": "low_angle",
+      "camera_move": "handheld_drift",
+      "environment": {
+        "setting": "misty_forest",
+        "weather": "rain",
+        "foreground_frame": "overhanging_vines",
+        "micro_details": [
+          "eye blink",
+          "warm rim light on cheek",
+          "lip-sync dialogue"
+        ]
+      },
+      "lighting_palette": "mystic_twilight",
+      "actors": [
+        {
+          "character_id": "mira",
+          "x_norm": 0.52,
+          "y_norm": 0.8,
+          "facing": "three_quarter_left",
+          "emotion": "fear",
+          "pose_start": "standing",
+          "pose_end": "looking_up"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker_id": "elder_voice",
+          "text": "Follow the light, child. Never stop.",
+          "emotion": "dramatic",
+          "offset_sec": 0.35
+        }
+      ],
+      "transition_in": "hard_cut",
+      "transition_out": "hard_cut",
+      "audio_cue": {
+        "music_mood": "rising_tension",
+        "chord_root_midi": 48,
+        "foley": [
+          "heartbeat",
+          "wind"
+        ]
+      }
+    },
+    {
+      "id": "shot_03",
+      "duration_sec": 3.0,
+      "beat": "Wide shot of Mira rushing onto the stormy coastal cliff, scarf whipping in the gale.",
+      "is_twist_moment": false,
+      "shot_scale": "WS",
+      "camera_angle": "high_angle",
+      "camera_move": "pan_right",
+      "environment": {
+        "setting": "cliff_coast",
+        "weather": "wind_streaks",
+        "foreground_frame": "reeds_grass",
+        "micro_details": [
+          "whipping scarf",
+          "shimmering sea below",
+          "storm mist"
+        ]
+      },
+      "lighting_palette": "stormy_sea",
+      "actors": [
+        {
+          "character_id": "mira",
+          "x_norm": 0.42,
+          "y_norm": 0.74,
+          "facing": "profile_right",
+          "emotion": "determination",
+          "pose_start": "running",
+          "pose_end": "reaching"
+        }
+      ],
+      "dialogue": [],
+      "transition_in": "hard_cut",
+      "transition_out": "hard_cut",
+      "audio_cue": {
+        "music_mood": "rising_tension",
+        "chord_root_midi": 53,
+        "foley": [
+          "wind",
+          "thunder"
+        ]
+      }
+    },
+    {
+      "id": "shot_04",
+      "duration_sec": 3.5,
+      "beat": "TWIST: Extreme close-up in Dutch tilt\u2014the lantern's glow flares gold as his recorded voice reveals he built it to guide her home.",
+      "is_twist_moment": true,
+      "shot_scale": "ECU",
+      "camera_angle": "dutch_tilt",
+      "camera_move": "impact_shake",
+      "environment": {
+        "setting": "cliff_coast",
+        "weather": "embers",
+        "foreground_frame": "none",
+        "micro_details": [
+          "widened shocked eyes",
+          "golden bloom flare",
+          "rising sparks"
+        ]
+      },
+      "lighting_palette": "crimson_tension",
+      "actors": [
+        {
+          "character_id": "mira",
+          "x_norm": 0.5,
+          "y_norm": 0.8,
+          "facing": "front",
+          "emotion": "shock",
+          "pose_start": "standing",
+          "pose_end": "rising"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker_id": "elder_voice",
+          "text": "I am already home, Mira. This light is yours.",
+          "emotion": "warm",
+          "offset_sec": 0.3
+        }
+      ],
+      "transition_in": "hard_cut",
+      "transition_out": "dip_to_gold",
+      "audio_cue": {
+        "music_mood": "twist_sting",
+        "chord_root_midi": 55,
+        "foley": [
+          "twist_riser",
+          "impact_boom"
+        ]
+      }
+    },
+    {
+      "id": "shot_05",
+      "duration_sec": 4.0,
+      "beat": "Emotional bookend: Golden sunrise breaks over the calm coast; Mira smiles softly and lifts the lantern toward the dawn.",
+      "is_twist_moment": false,
+      "shot_scale": "MS",
+      "camera_angle": "low_angle",
+      "camera_move": "slow_pull_out",
+      "camera_zoom_range": [
+        1.1,
+        1.0
+      ],
+      "environment": {
+        "setting": "misty_forest",
+        "weather": "clear_motes",
+        "foreground_frame": "forest_trunks",
+        "micro_details": [
+          "golden god rays",
+          "floating dust motes",
+          "warm cathartic smile"
+        ]
+      },
+      "lighting_palette": "sunrise_forest",
+      "actors": [
+        {
+          "character_id": "mira",
+          "x_norm": 0.5,
+          "y_norm": 0.78,
+          "facing": "three_quarter_right",
+          "emotion": "joy",
+          "pose_start": "looking_up",
+          "pose_end": "standing"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker_id": "mira",
+          "text": "I'll carry it forward.",
+          "emotion": "warm",
+          "offset_sec": 0.7
+        }
+      ],
+      "transition_in": "dip_to_gold",
+      "transition_out": "fade_to_black",
+      "audio_cue": {
+        "music_mood": "quiet_resolution",
+        "chord_root_midi": 55,
+        "foley": [
+          "wind",
+          "water_ripple"
+        ]
+      }
+    }
+  ]
+}

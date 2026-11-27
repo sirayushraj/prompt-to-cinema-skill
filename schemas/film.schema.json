@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prompt-to-cinema.dev/schemas/film.schema.json",
+  "title": "Prompt-to-Cinema v2.0 Declarative Film Storyboard",
+  "description": "Model-agnostic cinema storyboard contract. Any LLM (7B open-weight to frontier) emits this JSON; deterministic rendering, voice, audio, and QA engines execute it with zero AI image generation.",
+  "type": "object",
+  "required": ["meta", "story_arc", "characters", "shots"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "logline", "fps", "width", "height", "palette", "render_tier"],
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "logline": { "type": "string", "minLength": 10, "maxLength": 240 },
+        "fps": { "type": "integer", "enum": [24, 30, 60], "default": 60 },
+        "width": { "type": "integer", "enum": [1280, 1920, 1080], "default": 1920 },
+        "height": { "type": "integer", "enum": [692, 1040, 1920], "default": 1040 },
+        "palette": {
+          "type": "string",
+          "enum": ["sunrise_forest", "mystic_twilight", "neon_noir", "golden_sunset", "stormy_sea", "rainy_melancholy", "crimson_tension"]
+        },
+        "render_tier": {
+          "type": "string",
+          "enum": ["auto", "webgl_toon", "python_ssaa"],
+          "default": "auto",
+          "description": "Zero-AI-image deterministic rendering backend. Never generates AI images."
+        },
+        "allow_subtitles": {
+          "type": "boolean",
+          "default": false,
+          "description": "Default false (show, don't tell). Only set true if user explicitly requested subtitles."
+        }
+      }
+    },
+    "story_arc": {
+      "type": "object",
+      "required": ["hook", "conflict", "twist", "resolution", "emotional_journey"],
+      "properties": {
+        "hook": { "type": "string", "minLength": 10, "description": "0-3s opening visual/audio mystery that grabs attention." },
+        "conflict": { "type": "string", "minLength": 10 },
+        "twist": { "type": "string", "minLength": 10, "description": "Mid-to-late emotional or narrative reversal." },
+        "resolution": { "type": "string", "minLength": 10 },
+        "emotional_journey": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "enum": ["wonder", "melancholy", "curiosity", "tension", "dread", "determination", "shock", "joy", "awe", "catharsis"]
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "archetype", "voice", "appearance"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "archetype": {
+            "type": "string",
+            "enum": ["human_adult", "human_child", "traveler_cloaked", "giant_guardian", "narrator_only"]
+          },
+          "voice": {
+            "type": "object",
+            "required": ["gender", "age", "tone"],
+            "properties": {
+              "gender": { "type": "string", "enum": ["male", "female", "neutral"] },
+              "age": { "type": "string", "enum": ["child", "young_adult", "adult", "elder"] },
+              "tone": { "type": "string", "enum": ["warm", "calm", "intense", "raspy", "bright", "dramatic", "whisper"] },
+              "pitch_shift": { "type": "number", "minimum": -6.0, "maximum": 6.0, "default": 0.0 },
+              "speaking_rate": { "type": "number", "minimum": 0.75, "maximum": 1.35, "default": 1.0 }
+            }
+          },
+          "appearance": {
+            "type": "object",
+            "required": ["skin_hex", "hair_hex", "outfit_primary_hex", "outfit_accent_hex"],
+            "properties": {
+              "skin_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "hair_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "outfit_primary_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "outfit_accent_hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "signature_prop": {
+                "type": "string",
+                "enum": ["none", "scarf", "cloak", "lantern", "umbrella", "backpack", "moss_crown", "pocket_watch"],
+                "default": "scarf"
+              },
+              "height_scale": { "type": "number", "minimum": 0.5, "maximum": 2.2, "default": 1.0 }
+            }
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "duration_sec", "beat", "shot_scale", "camera_angle",
+          "camera_move", "environment", "lighting_palette", "actors",
+          "transition_in", "transition_out", "audio_cue"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^shot_[0-9]{2}$" },
+          "duration_sec": { "type": "number", "minimum": 1.0, "maximum": 14.0 },
+          "beat": { "type": "string", "minLength": 8, "maxLength": 240 },
+          "is_twist_moment": { "type": "boolean", "default": false },
+          "shot_scale": {
+            "type": "string",
+            "enum": ["EWS", "WS", "MS", "MCU", "CU", "ECU"]
+          },
+          "camera_angle": {
+            "type": "string",
+            "enum": ["eye_level", "low_angle", "high_angle", "birds_eye", "worms_eye", "over_shoulder", "dutch_tilt"]
+          },
+          "camera_move": {
+            "type": "string",
+            "enum": [
+              "slow_push_in", "slow_pull_out", "pan_right", "pan_left",
+              "tilt_up", "tilt_down", "parallax_orbit", "whip_pan",
+              "handheld_drift", "impact_shake", "rack_focus", "locked_still"
+            ]
+          },
+          "camera_zoom_range": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0.8, "maximum": 1.6 }
+          },
+          "environment": {
+            "type": "object",
+            "required": ["setting", "weather", "foreground_frame"],
+            "properties": {
+              "setting": {
+                "type": "string",
+                "enum": ["misty_forest", "rainy_city", "cliff_coast", "ancient_ruins", "quiet_room", "cloud_sky", "moonlit_lake"]
+              },
+              "weather": {
+                "type": "string",
+                "enum": ["clear_motes", "rain", "falling_leaves", "snow", "embers", "mist", "wind_streaks"]
+              },
+              "foreground_frame": {
+                "type": "string",
+                "enum": ["forest_trunks", "window_mullions", "overhanging_vines", "rooftop_parapet", "reeds_grass", "archway", "none"]
+              },
+              "micro_details": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Concrete minute details: breath vapor, puddle ripples, eye blink, trembling hands, drifting petals."
+              }
+            }
+          },
+          "lighting_palette": {
+            "type": "string",
+            "enum": ["sunrise_forest", "mystic_twilight", "neon_noir", "golden_sunset", "stormy_sea", "rainy_melancholy", "crimson_tension"]
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["character_id", "facing", "emotion", "pose_start", "pose_end"],
+              "properties": {
+                "character_id": { "type": "string" },
+                "x_norm": { "type": "number", "minimum": 0.1, "maximum": 0.9, "default": 0.5 },
+                "y_norm": { "type": "number", "minimum": 0.2, "maximum": 0.92, "default": 0.72 },
+                "facing": { "type": "string", "enum": ["front", "three_quarter_right", "three_quarter_left", "profile_right", "profile_left", "back"] },
+                "emotion": { "type": "string", "enum": ["neutral", "calm", "joy", "sorrow", "anger", "fear", "determination", "awe", "shock"] },
+                "pose_start": { "type": "string", "enum": ["standing", "walking", "kneeling", "looking_up", "reaching", "turning", "running", "crouching", "rising"] },
+                "pose_end": { "type": "string", "enum": ["standing", "walking", "kneeling", "looking_up", "reaching", "turning", "running", "crouching", "rising"] }
+              }
+            }
+          },
+          "dialogue": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": ["speaker_id", "text", "emotion"],
+              "properties": {
+                "speaker_id": { "type": "string" },
+                "text": { "type": "string", "minLength": 2, "maxLength": 220 },
+                "emotion": { "type": "string", "enum": ["calm", "intense", "whisper", "sad", "excited", "dramatic", "warm", "shock"] },
+                "offset_sec": { "type": "number", "minimum": 0.0, "default": 0.4 }
+              }
+            }
+          },
+          "transition_in": {
+            "type": "string",
+            "enum": ["hard_cut", "fade_from_black", "cross_dissolve", "dip_to_gold", "dip_to_white"]
+          },
+          "transition_out": {
+            "type": "string",
+            "enum": ["hard_cut", "fade_to_black", "cross_dissolve", "dip_to_gold", "dip_to_white"]
+          },
+          "audio_cue": {
+            "type": "object",
+            "required": ["music_mood", "chord_root_midi"],
+            "properties": {
+              "music_mood": { "type": "string", "enum": ["ambient_wonder", "melancholy_piano", "rising_tension", "twist_sting", "epic_climax", "quiet_resolution", "silence"] },
+              "chord_root_midi": { "type": "integer", "minimum": 36, "maximum": 72 },
+              "foley": {
+                "type": "array",
+                "default": [],
+                "items": {
+                  "type": "string",
+                  "enum": ["wind", "rain", "footsteps", "heartbeat", "thunder", "water_ripple", "cloth_rustle", "impact_boom", "twist_riser", "whoosh"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
