@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HyperMotion v10 — Anatomy Isometric 3D Kit + Remotion Physics + HyperFrames Seeking</title>
+<style>
+  :root {
+    --bg: #FAF7EE;
+    --grid: #E8E2D2;
+    --ink: #14161C;
+    --mute: #525866;
+    --gold: #F6C63E;
+    --blue: #2563EB;
+    --red: #EF4444;
+    --green: #22C55E;
+    --card: #FFFFFF;
+    --card-dark: #141822;
+  }
+  body.theme-dark_terminal {
+    --bg: #0D1117;
+    --grid: #1E2633;
+    --ink: #F8FAFC;
+    --mute: #94A3B8;
+    --card: #161B22;
+    --card-dark: #090C10;
+  }
+  body.theme-editorial_blueprint {
+    --bg: #ECF2F8;
+    --grid: #D2DFEE;
+    --ink: #0F172A;
+    --mute: #475569;
+    --card: #FFFFFF;
+    --card-dark: #0F172A;
+  }
+  body.overlay-mode {
+    background: transparent !important;
+    background-image: none !important;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 720px;
+    height: 1280px;
+    overflow: hidden;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    font-family: "DejaVu Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  #hud {
+    position: absolute;
+    top: 36px;
+    left: 32px;
+    right: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .hud-badge {
+    background: #141822;
+    color: #F8FAFC;
+    border: 3px solid #14161C;
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 5px 5px 0 #14161C;
+    min-width: 195px;
+  }
+  .hud-title { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+  .hud-frame { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .hud-mid { flex: 1; }
+  .hud-beat-lbl { font-size: 13px; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.05em; }
+  .hud-segs { display: flex; gap: 6px; }
+  .hud-seg { flex: 1; height: 14px; background: rgba(148,163,184,0.28); border: 2.5px solid #14161C; border-radius: 4px; }
+  .hud-seg.done { background: var(--gold); }
+  .hud-seg.active { background: var(--blue); }
+  .hud-pill {
+    background: var(--blue);
+    color: #FFFFFF;
+    border: 3px solid #14161C;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 #14161C;
+    letter-spacing: 0.06em;
+  }
+
+  #stage-wrap {
+    position: absolute;
+    top: 144px;
+    left: 34px;
+    right: 34px;
+    height: 610px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage-banner {
+    background: var(--gold);
+    color: #14161C;
+    border: 3.5px solid #14161C;
+    border-radius: 10px;
+    padding: 9px 22px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: 6px 6px 0 #14161C;
+    margin-bottom: 18px;
+  }
+  #stage-card {
+    width: 100%;
+    height: 490px;
+    background: var(--card);
+    color: var(--ink);
+    border: 4px solid #14161C;
+    border-radius: 22px;
+    box-shadow: 12px 12px 0 #14161C;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #stage-card.dark { background: #131823; color: #F8FAFC; }
+  #stage-card.blue { background: linear-gradient(155deg, #1E3A8A, #172554); color: #F8FAFC; }
+
+  .card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.28);
+    padding-bottom: 10px;
+    z-index: 2;
+  }
+  .card-label { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.85; }
+  .card-readout {
+    font-size: 24px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 2.5px solid #14161C;
+    background: var(--gold);
+    color: #14161C;
+    box-shadow: 3px 3px 0 #14161C;
+  }
+  .card-readout.red { background: var(--red); color: #FFFFFF; }
+  .card-readout.green { background: var(--green); color: #FFFFFF; }
+  .iso-canvas {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0.82;
+    padding-top: 8px;
+    border-top: 2px solid rgba(148, 163, 184, 0.22);
+  }
+
+  #caption-wrap { position: absolute; left: 34px; top: 824px; width: 404px; }
+  .speaker-pill {
+    display: inline-block;
+    background: var(--gold);
+    color: #14161C;
+    border: 3px solid #14161C;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: 3px 3px 0 #14161C;
+    margin-bottom: -10px;
+    margin-left: 12px;
+    position: relative;
+    z-index: 2;
+  }
+  #caption-box {
+    background: #FFFFFF;
+    color: #14161C;
+    border: 4px solid #14161C;
+    border-radius: 18px;
+    box-shadow: 9px 9px 0 #14161C;
+    padding: 24px 20px 20px;
+    min-height: 170px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.46;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px 10px;
+  }
+  .word-tok { display: inline-block; padding: 1px 6px; border-radius: 8px; border: 2.5px solid transparent; }
+  .word-tok.active { background: var(--gold); border-color: #14161C; box-shadow: 3px 3px 0 #14161C; transform: scale(1.06); }
+
+  #avatar {
+    position: absolute;
+    right: 6px;
+    bottom: -12px;
+    width: 312px;
+    height: 312px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(6px 6px 0 rgba(20, 22, 28, 0.22));
+  }
+</style>
+<script>
+/**
+ * motion-primitives.js — Universal Browser Motion Engine (v24.0)
+ * Zero-dependency browser runtime unifying core patterns from:
+ *   - LottieFiles/motion-design-skill (4 Motion Personalities, Material Physics, 1/3 Rule)
+ *   - franciscop/ola (Velocity-preserving smooth value interpolation)
+ *   - motiondivision/motion (Damped springs, FLIP layout transitions, reducedMotion)
+ *   - motion-canvas/motion-canvas (Declarative timeline: chain / parallel / stagger)
+ *   - juliangarnier/anime + Shifty + TweenJS (Stagger budgets < 500ms, cubic-bezier)
+ *   - drawcall/Proton (2D particle emitter for canvas layers)
+ *   - JDhruv14/line-art-animation (minJerk, dayNightPalette, organic ink curve)
+ */
+(function (root) {
+  "use strict";
+
+  const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+
+  const PERSONALITIES = {
+    playful:   { durationMs: [150, 300], bezier: [0.175, 0.885, 0.32, 1.275], stiffness: 280, damping: 16 },
+    premium:   { durationMs: [350, 600], bezier: [0.4, 0.0, 0.2, 1.0],        stiffness: 140, damping: 24 },
+    corporate: { durationMs: [200, 400], bezier: [0.2, 0.0, 0.0, 1.0],        stiffness: 210, damping: 24 },
+    energetic: { durationMs: [100, 250], bezier: [0.05, 0.7, 0.1, 1.0],       stiffness: 360, damping: 15 },
+  };
+
+  function cubicBezier(t, x1, y1, x2, y2) {
+    t = clamp(t, 0, 1);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const inv = 1 - u;
+      const bx = 3 * inv * inv * u * x1 + 3 * inv * u * u * x2 + u * u * u;
+      const dbx = 3 * inv * inv * x1 + 6 * inv * u * (x2 - x1) + 3 * u * u * (1 - x2);
+      if (Math.abs(dbx) < 1e-6) break;
+      u = clamp(u - (bx - t) / dbx, 0, 1);
+    }
+    const inv = 1 - u;
+    return 3 * inv * inv * u * y1 + 3 * inv * u * u * y2 + u * u * u;
+  }
+
+  function minJerk(t) {
+    t = clamp(t, 0, 1);
+    return t * t * t * (10 - 15 * t + 6 * t * t);
+  }
+
+  function springEval(t, stiffness = 180, damping = 20, mass = 1, v0 = 0) {
+    if (t <= 0) return 0;
+    const w0 = Math.sqrt(Math.max(1e-4, stiffness / Math.max(1e-4, mass)));
+    const zeta = damping / (2 * Math.sqrt(Math.max(1e-4, stiffness * mass)));
+    const x0 = -1;
+    let x;
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const env = Math.exp(-zeta * w0 * t);
+      x = env * (x0 * Math.cos(wd * t) + ((v0 + zeta * w0 * x0) / wd) * Math.sin(wd * t));
+    } else if (Math.abs(zeta - 1) < 1e-4) {
+      x = Math.exp(-w0 * t) * (x0 + (v0 + w0 * x0) * t);
+    } else {
+      const s = Math.sqrt(zeta * zeta - 1);
+      const r1 = -w0 * (zeta - s);
+      const r2 = -w0 * (zeta + s);
+      const c2 = (v0 - r1 * x0) / (r2 - r1);
+      x = (x0 - c2) * Math.exp(r1 * t) + c2 * Math.exp(r2 * t);
+    }
+    return 1 + x;
+  }
+
+  class OlaValue {
+    constructor(initial = 0, smoothTime = 0.25) {
+      this.value = initial;
+      this.target = initial;
+      this.velocity = 0;
+      this.smoothTime = Math.max(0.02, smoothTime);
+    }
+    set(target) { this.target = target; }
+    step(dt) {
+      dt = Math.max(1e-4, dt);
+      const omega = 2 / this.smoothTime;
+      const x = omega * dt;
+      const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const change = this.value - this.target;
+      const temp = (this.velocity + omega * change) * dt;
+      this.velocity = (this.velocity - omega * temp) * exp;
+      this.value = this.target + (change + temp) * exp;
+      return this.value;
+    }
+  }
+
+  function staggerDelays(count, pattern = "standard", maxBudgetSec = 0.48) {
+    if (count <= 1) return [0];
+    const baseMs = { micro: 30, standard: 70, dramatic: 140, wave: 45 }[pattern] || 70;
+    let step = baseMs / 1000;
+    if (step * (count - 1) > maxBudgetSec) step = maxBudgetSec / (count - 1);
+    return Array.from({ length: count }, (_, i) => +(i * step).toFixed(4));
+  }
+
+  function flipRect(from, to, progress, reducedMotion = false) {
+    if (reducedMotion) return progress >= 0.5 ? to : from;
+    return [
+      from[0] + (to[0] - from[0]) * progress,
+      from[1] + (to[1] - from[1]) * progress,
+      from[2] + (to[2] - from[2]) * progress,
+      from[3] + (to[3] - from[3]) * progress,
+    ];
+  }
+
+  root.MotionPrimitives = {
+    PERSONALITIES,
+    clamp,
+    cubicBezier,
+    minJerk,
+    springEval,
+    OlaValue,
+    staggerDelays,
+    flipRect,
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+</head>
+<body>
+  <div id="hud">
+    <div class="hud-badge">
+      <div class="hud-title mono" id="hud-title">FILM TITLE</div>
+      <div class="hud-frame mono" id="hud-frame">FRAME 0000</div>
+    </div>
+    <div class="hud-mid">
+      <div class="hud-beat-lbl mono" id="hud-beat">BEAT 1/5</div>
+      <div class="hud-segs" id="hud-segs"></div>
+    </div>
+    <div class="hud-pill mono" id="hud-pill">HOOK</div>
+  </div>
+
+  <div id="stage-wrap">
+    <div id="stage-banner" class="mono">STAGE 1 · THE HOOK</div>
+    <div id="stage-card"></div>
+  </div>
+
+  <div id="caption-wrap">
+    <div class="speaker-pill mono" id="speaker-pill">&gt; FOUNDER</div>
+    <div id="caption-box" class="mono"></div>
+  </div>
+
+  <img id="avatar" alt="Creator Avatar">
+
+<script>
+// ---------------------------------------------------------------------------
+// 1. Remotion Physics Primitives: interpolate() + spring()
+// ---------------------------------------------------------------------------
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function spring({ frame, fps = 60, config = {} }) {
+  const { damping = 12, stiffness = 145, mass = 1 } = config;
+  if (frame <= 0) return 0;
+  const t = frame / fps, omega = Math.sqrt(stiffness / mass), zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  if (zeta < 1) {
+    const wd = omega * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + (zeta * omega / wd) * Math.sin(wd * t));
+  }
+  return 1 - Math.exp(-omega * t) * (1 + omega * t);
+}
+
+// ---------------------------------------------------------------------------
+// 2. Anatomy-Inspired 4-Tone Isometric 3D SVG Kit (isoBox, isoCyl, depth-sort)
+// ---------------------------------------------------------------------------
+const COS30 = Math.cos(Math.PI / 6);
+const SIN30 = 0.5;
+
+function isoPt(x, y, z, ox = 300, oy = 215, sc = 1.0) {
+  return [ox + (x - y) * COS30 * sc, oy + (x + y) * SIN30 * sc - z * sc];
+}
+function ptsStr(pts) { return pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '); }
+
+// 4-tone isometric shaded solid box (top=light, left=mid, right=shadow, crisp specular ridge + ink)
+function isoBox(x, y, z, dx, dy, dz, tones, ox = 300, oy = 215, sc = 1.0, opacity = 1.0) {
+  const [topC, leftC, rightC, inkC = '#14161C'] = tones;
+  const p000 = isoPt(x, y, z, ox, oy, sc);
+  const p100 = isoPt(x + dx, y, z, ox, oy, sc);
+  const p110 = isoPt(x + dx, y + dy, z, ox, oy, sc);
+  const p010 = isoPt(x, y + dy, z, ox, oy, sc);
+  const p001 = isoPt(x, y, z + dz, ox, oy, sc);
+  const p101 = isoPt(x + dx, y, z + dz, ox, oy, sc);
+  const p111 = isoPt(x + dx, y + dy, z + dz, ox, oy, sc);
+  const p011 = isoPt(x, y + dy, z + dz, ox, oy, sc);
+  return `<g opacity="${opacity}">
+    <polygon points="${ptsStr([p010, p110, p111, p011])}" fill="${leftC}" stroke="${inkC}" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="${ptsStr([p100, p110, p111, p101])}" fill="${rightC}" stroke="${inkC}" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="${ptsStr([p001, p101, p111, p011])}" fill="${topC}" stroke="${inkC}" stroke-width="2" stroke-linejoin="round"/>
+    <polyline points="${ptsStr([p011, p111, p101])}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+  </g>`;
+}
+
+// Isometric vertical cylinder (for glass fuel tanks, film reels, buttons, dial gauges)
+function isoCyl(cx, cy, z0, r, h, tones, ox = 300, oy = 215, sc = 1.0, opacity = 1.0) {
+  const [topC, bodyL, bodyR, inkC = '#14161C'] = tones;
+  const bot = isoPt(cx, cy, z0, ox, oy, sc);
+  const top = isoPt(cx, cy, z0 + h, ox, oy, sc);
+  const rx = r * COS30 * sc * 1.15, ry = r * SIN30 * sc * 1.15;
+  return `<g opacity="${opacity}">
+    <path d="M ${(bot[0]-rx).toFixed(1)},${bot[1].toFixed(1)} A ${rx.toFixed(1)},${ry.toFixed(1)} 0 0,0 ${(bot[0]+rx).toFixed(1)},${bot[1].toFixed(1)} L ${(top[0]+rx).toFixed(1)},${top[1].toFixed(1)} A ${rx.toFixed(1)},${ry.toFixed(1)} 0 0,1 ${(top[0]-rx).toFixed(1)},${top[1].toFixed(1)} Z" fill="${bodyL}" stroke="${inkC}" stroke-width="2"/>
+    <path d="M ${bot[0].toFixed(1)},${(bot[1]+ry).toFixed(1)} A ${rx.toFixed(1)},${ry.toFixed(1)} 0 0,0 ${(bot[0]+rx).toFixed(1)},${bot[1].toFixed(1)} L ${(top[0]+rx).toFixed(1)},${top[1].toFixed(1)} A ${rx.toFixed(1)},${ry.toFixed(1)} 0 0,1 ${top[0].toFixed(1)},${(top[1]+ry).toFixed(1)} Z" fill="${bodyR}" opacity="0.65"/>
+    <ellipse cx="${top[0].toFixed(1)}" cy="${top[1].toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${topC}" stroke="${inkC}" stroke-width="2"/>
+    <ellipse cx="${(top[0]-rx*0.25).toFixed(1)}" cy="${(top[1]-ry*0.25).toFixed(1)}" rx="${(rx*0.35).toFixed(1)}" ry="${(ry*0.28).toFixed(1)}" fill="rgba(255,255,255,0.32)"/>
+  </g>`;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Working Isometric Physical Machines (Anatomy Philosophy: Idea -> Machine!)
+// ---------------------------------------------------------------------------
+function buildIsoRunwayTankSVG(fuelFrac, cueSpring, timeSec) {
+  // Physical Metaphor: Startup Runway = Pressurized Glass Fuel Tank draining to empty!
+  const liqH = Math.max(8, 130 * fuelFrac);
+  const liqTones = fuelFrac < 0.25 ? ['#FF7A7A', '#EF4444', '#B91C1C'] : ['#60A5FA', '#3B82F6', '#1D4ED8'];
+  const pulse = 0.55 + 0.45 * Math.sin(timeSec * 9);
+  const needleAng = -130 + (1 - fuelFrac) * 200;
+  let svg = `<svg viewBox="0 0 600 340" width="100%" height="340">
+    <defs><radialGradient id="redGlow"><stop offset="0%" stop-color="#EF4444" stop-opacity="${fuelFrac < 0.3 ? (0.45*pulse).toFixed(2) : 0.08}"/><stop offset="100%" stop-color="#EF4444" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="300" cy="245" rx="190" ry="70" fill="rgba(0,0,0,0.32)"/>
+    <circle cx="300" cy="180" r="150" fill="url(#redGlow)"/>`;
+  // Base steel pedestal + mounting bolts
+  svg += isoBox(-95, -85, 0, 190, 170, 24, ['#475569', '#334155', '#1E293B'], 300, 245, 1.0);
+  // Metal collar base ring
+  svg += isoCyl(0, 0, 24, 64, 16, ['#94A3B8', '#64748B', '#334155'], 300, 245, 1.0);
+  // Liquid core inside glass cylinder (drains live on word cue!)
+  svg += isoCyl(0, 0, 40, 52, liqH, liqTones, 300, 245, 1.0, 0.92);
+  // Outer translucent glass vessel wall
+  svg += isoCyl(0, 0, 40, 58, 140, ['rgba(226,232,240,0.28)', 'rgba(148,163,184,0.16)', 'rgba(71,85,105,0.22)', '#94A3B8'], 300, 245, 1.0, 0.85);
+  // Top pressure cap + valve wheel
+  svg += isoCyl(0, 0, 180, 64, 16, ['#CBD5E1', '#94A3B8', '#475569'], 300, 245, 1.0);
+  svg += isoCyl(0, 0, 196, 22, 12, ['#F6C63E', '#D97706', '#92400E'], 300, 245, 1.0);
+  // Side analog pressure gauge housing
+  svg += isoBox(82, -26, 24, 38, 52, 68, ['#64748B', '#475569', '#1E293B'], 300, 245, 1.0);
+  svg += `<circle cx="404" cy="202" r="24" fill="#FAF7EE" stroke="#14161C" stroke-width="3"/>
+    <line x1="404" y1="202" x2="${(404 + Math.cos(needleAng*Math.PI/180)*17).toFixed(1)}" y2="${(202 + Math.sin(needleAng*Math.PI/180)*17).toFixed(1)}" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="404" cy="202" r="4" fill="#14161C"/>`;
+  if (cueSpring > 0.08) {
+    svg += `<g transform="translate(115, 72) rotate(-10) scale(${(0.5 + 0.5*cueSpring).toFixed(2)})">
+      <rect x="-68" y="-24" width="136" height="48" rx="8" fill="#EF4444" stroke="#14161C" stroke-width="3.5"/>
+      <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-family="DejaVu Sans Mono, monospace" font-weight="900" font-size="24">DEPLETED</text>
+    </g>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+function buildIsoPhoneSVG(buzzPx, timeSec) {
+  // Physical Metaphor: Vibrating 3D Isometric Smartphone on Desk Slab with Signal Rings!
+  const ring1 = 55 + ((timeSec * 90) % 90);
+  const ring2 = 55 + ((timeSec * 90 + 45) % 90);
+  let svg = `<svg viewBox="0 0 600 340" width="100%" height="340">
+    <ellipse cx="300" cy="222" rx="195" ry="78" fill="rgba(15,23,42,0.12)"/>`;
+  // Pulsing concentric signal rings on desk surface
+  svg += `<ellipse cx="300" cy="205" rx="${ring1.toFixed(1)}" ry="${(ring1*0.48).toFixed(1)}" fill="none" stroke="#F59E0B" stroke-width="3" opacity="${clamp(1-(ring1-55)/90,0,0.85).toFixed(2)}"/>
+    <ellipse cx="300" cy="205" rx="${ring2.toFixed(1)}" ry="${(ring2*0.48).toFixed(1)}" fill="none" stroke="#EF4444" stroke-width="3" opacity="${clamp(1-(ring2-55)/90,0,0.85).toFixed(2)}"/>`;
+  // Desk mat slab
+  svg += isoBox(-120, -90, 0, 240, 180, 12, ['#E2E8F0', '#CBD5E1', '#94A3B8'], 300, 228, 1.0);
+  // Vibrating 3D Isometric Smartphone body + glowing screen
+  const ox = 300 + buzzPx;
+  svg += isoBox(-52, -88, 14, 104, 176, 16, ['#334155', '#1E293B', '#0F172A'], ox, 224, 1.0);
+  svg += isoBox(-44, -78, 30, 88, 154, 3, ['#FEF3C7', '#FDE68A', '#F59E0B'], ox, 224, 1.0);
+  // Call answer/decline 3D tactile buttons on phone face
+  svg += isoCyl(-18, 42, 33, 14, 6, ['#4ADE80', '#22C55E', '#15803D'], ox, 224, 1.0);
+  svg += isoCyl(22, 42, 33, 14, 6, ['#F87171', '#EF4444', '#B91C1C'], ox, 224, 1.0);
+  // Floating crisp call tag above phone
+  svg += `<g transform="translate(${ox}, 78)">
+    <rect x="-145" y="-34" width="290" height="64" rx="12" fill="#141822" stroke="#14161C" stroke-width="3"/>
+    <text x="0" y="-8" text-anchor="middle" fill="#F6C63E" font-family="DejaVu Sans Mono, monospace" font-weight="800" font-size="14">INCOMING CALL · MOM &amp; DAD</text>
+    <text x="0" y="18" text-anchor="middle" fill="#F8FAFC" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="16">"Just take a safe 9-to-5 job..."</text>
+  </g></svg>`;
+  return svg;
+}
+
+function buildIso90DayMachineSVG(p, cueSpring, timeSec) {
+  // Physical Metaphor: 3D Isometric Mechanical 90-Day Countdown Console with Spinning Gear & 5 3D LED Toggles!
+  const filled = Math.floor(clamp(p * 1.25, 0, 1) * 5);
+  const gearRot = (timeSec * 65) % 360;
+  let svg = `<svg viewBox="0 0 600 340" width="100%" height="340">
+    <ellipse cx="300" cy="245" rx="215" ry="75" fill="rgba(15,23,42,0.14)"/>`;
+  // Main aluminum console chassis
+  svg += isoBox(-130, -78, 0, 260, 156, 36, ['#E2E8F0', '#CBD5E1', '#94A3B8'], 300, 240, 1.0);
+  // Slanted upright split-flap display housing
+  svg += isoBox(-105, -62, 36, 210, 44, 112, ['#1E293B', '#0F172A', '#020617'], 300, 240, 1.0);
+  // 5 extruded 3D LED milestone keys along the front deck!
+  for (let i = 0; i < 5; i++) {
+    const on = i < filled;
+    const tones = on ? ['#4ADE80', '#22C55E', '#15803D'] : ['#F1F5F9', '#CBD5E1', '#94A3B8'];
+    svg += isoBox(-102 + i * 44, 18, 36, 32, 36, on ? 16 : 8, tones, 300, 240, 1.0);
+  }
+  // Spinning brass gear on side of chassis
+  svg += `<g transform="translate(462, 198) rotate(${gearRot.toFixed(1)})">
+    <circle cx="0" cy="0" r="24" fill="#F6C63E" stroke="#14161C" stroke-width="3"/>
+    <circle cx="0" cy="0" r="9" fill="#14161C"/>
+    <rect x="-5" y="-30" width="10" height="60" rx="2" fill="#F6C63E" stroke="#14161C" stroke-width="2"/>
+    <rect x="-30" y="-5" width="60" height="10" rx="2" fill="#F6C63E" stroke="#14161C" stroke-width="2"/>
+  </g>`;
+  // Crisp split-flap "90 DAYS" readout centered on upper console
+  const lineW = Math.round(180 * clamp(cueSpring, 0, 1));
+  svg += `<g transform="translate(278, 126)">
+    <rect x="-108" y="-44" width="216" height="84" rx="10" fill="#FAF7EE" stroke="#14161C" stroke-width="3.5"/>
+    <text x="0" y="4" text-anchor="middle" fill="#14161C" font-family="DejaVu Sans, sans-serif" font-weight="900" font-size="42">90 DAYS</text>
+    <rect x="-90" y="16" width="${lineW}" height="8" rx="4" fill="#EF4444"/>
+  </g></svg>`;
+  return svg;
+}
+
+function buildIsoProjectorSVG(isEnd, timeSec) {
+  // Physical Metaphor: 3D Isometric Cinema Projector Console with Twin Spinning Reels & Volumetric Beam!
+  const spin = (timeSec * 120) % 360;
+  let svg = `<svg viewBox="0 0 600 340" width="100%" height="340">
+    <defs><linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F6C63E" stop-opacity="0.55"/><stop offset="100%" stop-color="#F6C63E" stop-opacity="0"/></linearGradient></defs>
+    <ellipse cx="275" cy="246" rx="185" ry="66" fill="rgba(0,0,0,0.30)"/>
+    <polygon points="365,168 590,82 590,262 365,204" fill="url(#beam)"/>`;
+  // Console pedestal + projector body
+  svg += isoBox(-95, -62, 0, 190, 124, 26, ['#475569', '#334155', '#1E293B'], 275, 244, 1.0);
+  svg += isoBox(-72, -42, 26, 144, 84, 72, [isEnd ? '#60A5FA' : '#F6C63E', isEnd ? '#2563EB' : '#D97706', isEnd ? '#1E3A8A' : '#92400E'], 275, 244, 1.0);
+  // Lens barrel pointing right
+  svg += isoBox(72, -16, 48, 34, 32, 32, ['#CBD5E1', '#94A3B8', '#475569'], 275, 244, 1.0);
+  // Twin spinning cinema film reels on top!
+  for (const [rx, ry] of [[230, 96], [312, 118]]) {
+    svg += `<g transform="translate(${rx}, ${ry}) rotate(${spin.toFixed(1)})">
+      <circle cx="0" cy="0" r="34" fill="#1E293B" stroke="#14161C" stroke-width="3.5"/>
+      <circle cx="0" cy="0" r="10" fill="#F6C63E" stroke="#14161C" stroke-width="2"/>
+      <circle cx="0" cy="-20" r="6" fill="#FAF7EE"/><circle cx="17" cy="10" r="6" fill="#FAF7EE"/><circle cx="-17" cy="10" r="6" fill="#FAF7EE"/>
+    </g>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+// ---------------------------------------------------------------------------
+// 4. HyperFrames Deterministic Seek Runtime
+// ---------------------------------------------------------------------------
+window.__DATA__ = null;
+
+window.__initStage = function (payload) {
+  window.__DATA__ = payload;
+  if (payload.theme) document.body.classList.add('theme-' + payload.theme);
+  if (payload.overlay) document.body.classList.add('overlay-mode');
+  document.getElementById('hud-title').textContent = (payload.film.meta.title || 'CINEMA').slice(0, 16).toUpperCase();
+  const mainChar = (payload.film.characters && payload.film.characters[0]) || { name: 'CREATOR' };
+  document.getElementById('speaker-pill').textContent = '> ' + (mainChar.name || 'CREATOR').slice(0, 12).toUpperCase();
+
+  const segs = document.getElementById('hud-segs');
+  segs.innerHTML = '';
+  for (let i = 0; i < payload.film.shots.length; i++) {
+    const el = document.createElement('div');
+    el.className = 'hud-seg';
+    segs.appendChild(el);
+  }
+};
+
+window.__seek = function (frame, timeSec) {
+  const D = window.__DATA__;
+  if (!D) return;
+  const fps = D.fps || 60;
+  const shots = D.film.shots;
+
+  let sIdx = 0, shotStart = 0;
+  for (let i = 0; i < shots.length; i++) {
+    if (timeSec < shotStart + shots[i].duration_sec || i === shots.length - 1) { sIdx = i; break; }
+    shotStart += shots[i].duration_sec;
+  }
+  const shot = shots[sIdx];
+  const localT = Math.max(0, timeSec - shotStart);
+  const localFrame = Math.round(localT * fps);
+  const p = clamp(localT / Math.max(0.1, shot.duration_sec), 0, 1);
+
+  const labels = ['HOOK', 'RUNWAY', 'PRESSURE', '90 DAYS', 'PART 2'];
+  const stageTitles = ['THE HOOK', 'ROCK BOTTOM', 'THE PRESSURE', '90-DAY PACT', 'NEXT CHAPTER'];
+  document.getElementById('hud-frame').textContent = 'FRAME ' + String(frame).padStart(4, '0');
+  document.getElementById('hud-beat').textContent = `BEAT ${sIdx + 1}/${shots.length}`;
+  document.getElementById('hud-pill').textContent = labels[sIdx % labels.length];
+  document.querySelectorAll('#hud-segs .hud-seg').forEach((el, idx) => {
+    el.className = 'hud-seg' + (idx < sIdx ? ' done' : (idx === sIdx ? ' active' : ''));
+  });
+
+  const words = (D.wordsByShot[shot.id] || []);
+  let cueSec = shotStart + 0.65;
+  for (const w of words) {
+    if (['failed', 'bank', 'savings', 'family', '90', 'days', 'purpose', 'part', 'stuck'].includes(w.clean)) { cueSec = w.start_sec; break; }
+  }
+  const cueFrame = Math.max(0, Math.round((timeSec - cueSec) * fps));
+  const cardSpring = spring({ frame: localFrame, fps, config: { damping: 13, stiffness: 150 } });
+  const cueSpring = timeSec >= cueSec ? spring({ frame: cueFrame, fps, config: { damping: 11, stiffness: 170 } }) : 0;
+
+  const banner = document.getElementById('stage-banner');
+  banner.textContent = `STAGE ${sIdx + 1} · ${stageTitles[sIdx % stageTitles.length]}`;
+  banner.style.transform = `translateY(${(1 - cardSpring) * -24}px) scale(${0.90 + 0.10 * cardSpring})`;
+  banner.style.opacity = clamp(localFrame / 7, 0, 1);
+
+  const card = document.getElementById('stage-card');
+  const prop = (shot.environment && shot.environment.story_prop) || 'none';
+  card.style.transform = `translateY(${(1 - cardSpring) * 28}px) scale(${0.92 + 0.08 * cardSpring})`;
+  card.style.opacity = clamp(localFrame / 8, 0, 1);
+
+  if (prop === 'bank_alert') {
+    card.className = 'dark';
+    const fuel = 0.88 - 0.80 * clamp(cueSpring, 0, 1);
+    const bal = 18400 - (18400 - 12.40) * clamp(cueSpring, 0, 1);
+    card.innerHTML = `
+      <div class="card-hdr"><span class="card-label mono">RUNWAY_TANK · 4-TONE ISO</span><span class="card-readout red mono">$${bal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+      <div class="iso-canvas">${buildIsoRunwayTankSVG(fuel, cueSpring, timeSec)}</div>
+      <div class="card-foot mono"><span>RESERVE: ${Math.round(fuel*100)}%</span><span style="color:#FF7A7A">STATUS: CRITICAL</span></div>`;
+  } else if (prop === 'missed_call') {
+    card.className = '';
+    const buzz = timeSec >= cueSec ? Math.sin(timeSec * 46) * 7 : 0;
+    card.innerHTML = `
+      <div class="card-hdr"><span class="card-label mono">FAMILY_ALERT · ISO DESK</span><span class="card-readout mono">3 MISSED</span></div>
+      <div class="iso-canvas">${buildIsoPhoneSVG(buzz, timeSec)}</div>
+      <div class="card-foot mono"><span>CHOICE: 9-TO-5 VS BUILD</span><span>SIGNAL: ACTIVE</span></div>`;
+  } else if (prop === 'ninety_day_board') {
+    card.className = '';
+    const dayNum = Math.min(90, Math.max(1, Math.round(1 + p * 89)));
+    card.innerHTML = `
+      <div class="card-hdr"><span class="card-label mono">90_DAY_CONSOLE · ISO</span><span class="card-readout green mono">DAY ${String(dayNum).padStart(2,'0')}/90</span></div>
+      <div class="iso-canvas">${buildIso90DayMachineSVG(p, cueSpring, timeSec)}</div>
+      <div class="card-foot mono"><span>GOAL: SOLVE REAL PROBLEM</span><span style="color:#16A34A">NO PLAN B</span></div>`;
+  } else {
+    const isEnd = sIdx >= shots.length - 1;
+    card.className = isEnd ? 'blue' : 'dark';
+    card.innerHTML = `
+      <div class="card-hdr"><span class="card-label mono">${isEnd ? 'EPISODE_02 · NEXT' : 'REEL_PROJECTOR · ISO'}</span><span class="card-readout mono">${isEnd ? 'PART 2' : 'LIVE'}</span></div>
+      <div class="iso-canvas">${buildIsoProjectorSVG(isEnd, timeSec)}</div>
+      <div class="card-foot mono"><span>${isEnd ? 'FOLLOW FOR PART 2' : 'THE EXACT MOMENT'}</span><span>${fps} FPS · ISO 3D</span></div>`;
+  }
+
+  // Rolling 5-word active-word gold-pill captions
+  const capBox = document.getElementById('caption-box');
+  if (words.length > 0) {
+    let activeIdx = 0;
+    for (let i = 0; i < words.length; i++) if (words[i].start_sec <= timeSec) activeIdx = i;
+    const winStart = Math.floor(activeIdx / 5) * 5;
+    capBox.innerHTML = words.slice(winStart, winStart + 5).map(w => {
+      const act = (timeSec >= w.start_sec && timeSec <= w.end_sec + 0.08);
+      return `<span class="word-tok ${act ? 'active' : ''}">${w.word}</span>`;
+    }).join('');
+  } else {
+    capBox.innerHTML = '';
+  }
+
+  // Word-cued 48x48 Pixel-Art Avatar
+  const gesturesBefore = ['point_up', 'chin_think', 'chin_think', 'open_palm', 'point_up'];
+  const gesturesAfter  = ['open_palm', 'hands_on_head', 'peace_sign', 'point_up', 'celebrate'];
+  const gesture = timeSec >= cueSec ? gesturesAfter[sIdx % gesturesAfter.length] : gesturesBefore[sIdx % gesturesBefore.length];
+  const mouth = (D.lipSync && frame < D.lipSync.length && D.lipSync[frame] > 0.14) ? 'talk' : 'idle';
+  const av = document.getElementById('avatar');
+  if (D.sprites[`${gesture}_${mouth}`]) av.src = D.sprites[`${gesture}_${mouth}`];
+  av.style.transform = `translateY(${Math.round(Math.sin(timeSec * 3.2) * 4)}px)`;
+};
+</script>
+</body>
+</html>

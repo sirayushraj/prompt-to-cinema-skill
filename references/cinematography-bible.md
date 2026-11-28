@@ -102,3 +102,10 @@ Use transitions deliberately to control pacing and emotion:
 - **Dip to Gold / White (`0.5s - 0.8s`)**: Use on moments of blinding light, sunrise breakthrough, teleportation, or awakening climax.
 - **Fade from Black (`1.0s - 1.5s`) / Fade to Black (`1.5s - 2.2s`)**: Reserve strictly for film opening and film closing.
 - **Audio L-Cut / J-Cut**: Start the next shot's musical swell or wind rush `0.5s to 1.0s` before the visual cut (J-Cut) so transitions feel seamless and theatrical.
+
+
+## v29.0 Unified /cinema Master Engine (Zero-PowerPoint Law)
+- **Unified `/cinema` Pipeline (`scripts/cinema_master.py`)**: Fuses continuous 2.5K/4K documentary evidence-board camera sweeps (`build_4k_documentary_board`, `sample_board_camera`), true 3D perspective geometry (`tilt_3d_layer`), 180-deg whip-pans & optical light-leak luma mattes (`editor_fx.py`), impact camera shake, cinema `.cube` LUTs + halation (`color_grade.py`), `Inter Display` typography (`font_resolver.py`), and 67 real studio MP3 SFX (`sound-effects/`) into ONE cohesive `/cinema` engine.
+- **Strict Zero-PowerPoint Law**: Never render 2-column 'left paragraph + right icon' slides in `/cinema`. Every shot must be full-bleed visual storytelling paired with a single crisp 1-line cinema subtitle (`draw_cinema_subtitle`) inside 2.39:1 letterbox bars.
+
+- **Aspect Safe-Frame & High Shot-Density Law (`safe_margins()`, `validate_cinema_pacing()`)**: Always fit every title, diagram, board card, and subtitle strictly inside `safe_margins(w, h)` (especially 9:16 vertical safe zones: `8%` side, `11%` top, `15%` bottom). Target **3.5–4.8s average shot length**: a 60s cinema video must have **>= 13 distinct shots/beats**, and a 2-minute (120s) video must have **>= 25 distinct shots/beats** (mixing establishing wides, macro close-ups, 3D geometry, documentary board sweeps, split comparisons, and impact reveals—never holding one shot for 10–15s).

@@ -227,6 +227,22 @@ class CinemaScore:
             self.foley_l[s0:s1] += sig * gain
             self.foley_r[s0:s1] += sig * gain * 0.9
 
+    def add_ui_pop(self, start_sec: float, kind: str = "pop", gain: float = 0.24) -> None:
+        """Crisp tactile UI pop or bright coin chime cued on exact spoken words."""
+        dur = 0.14 if kind == "pop" else 0.32
+        s0, s1 = self._slice_range(start_sec, dur)
+        n = s1 - s0
+        if n <= 0:
+            return
+        t = np.arange(n, dtype=np.float32) / self.sr
+        if kind == "chime":
+            sig = (np.sin(2.0 * np.pi * 1046.5 * t) * np.exp(-t * 14.0) + 0.65 * np.sin(2.0 * np.pi * 1568.0 * t) * np.exp(-t * 11.0)) * gain
+        else:
+            f = 320.0 + 480.0 * np.exp(-t * 38.0)
+            sig = np.sin(np.cumsum(2.0 * np.pi * f / self.sr)) * np.exp(-t * 34.0) * gain
+        self.foley_l[s0:s1] += sig
+        self.foley_r[s0:s1] += sig
+
     def _apply_schroeder_reverb(self, buf: np.ndarray, mix: float = 0.22) -> np.ndarray:
         """Fast vectorized multi-tap cinema hall reverb."""
         wet = np.zeros_like(buf)
@@ -374,3 +390,52 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def resolve_studio_sfx(query: str) -> dict | None:
+    """
+    v25.0 Studio SFX Lookup: searches bundled sound-effects/catalog.json (67 studio MP3s)
+    returning {'path': Path, 'id': str, 'sync_point': float, 'gain_db': float} or None.
+    """
+    import json as _json
+    sfx_dir = Path(__file__).resolve().parent.parent / "sound-effects"
+    cat_path = sfx_dir / "catalog.json"
+    if not cat_path.is_file():
+        return None
+    try:
+        cat = _json.loads(cat_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if isinstance(cat, dict):
+        if isinstance(cat.get("sounds"), list):
+            items = cat["sounds"]
+        elif isinstance(cat.get("entries"), list):
+            items = cat["entries"]
+        elif isinstance(cat.get("items"), list):
+            items = cat["items"]
+        else:
+            items = [dict(v, id=v.get("id", k)) for k, v in cat.items() if isinstance(v, dict)]
+    elif isinstance(cat, list):
+        items = cat
+    else:
+        return None
+    words = [w.lower() for w in query.split() if w.strip()]
+    best = None
+    best_score = 0
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        blob = " ".join(str(it.get(k, "")) for k in ("id", "file", "filename", "path", "category", "tags", "description", "use_for")).lower()
+        sc = sum(1 for w in words if w in blob)
+        if sc > best_score:
+            fn = it.get("file") or it.get("filename") or it.get("path") or ""
+            cand = sfx_dir / fn
+            if cand.is_file():
+                best_score = sc
+                best = {
+                    "path": cand,
+                    "id": str(it.get("id", cand.stem)),
+                    "sync_point": float(it.get("sync_point")) if isinstance(it.get("sync_point"), (int, float)) else float(it.get("peak_s", it.get("onset_s", 0.0)) or 0.0),
+                    "gain_db": float(it.get("gain_db", -6.0) or -6.0),
+                }
+    return best

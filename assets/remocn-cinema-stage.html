@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Prompt-to-Cinema v17.0 · Remotion + Remocn + Creative FX Stage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0A0E17;
+    font-family: "Inter", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  #bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+  #scene-layer {
+    position: absolute; inset: 0; z-index: 6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6.5% 7.5%;
+    will-change: transform, opacity, filter, clip-path;
+  }
+  .rm-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 18px; backdrop-filter: blur(8px);
+  }
+  .rm-kicker-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .rm-headline {
+    font-size: clamp(32px, 4.1vw, 56px);
+    font-weight: 800; line-height: 1.10; letter-spacing: -0.025em;
+    text-align: center; max-width: 960px; margin-bottom: 22px;
+    text-shadow: 0 8px 32px rgba(0,0,0,0.45);
+  }
+  .rm-word { display: inline-block; margin: 0 0.12em; will-change: transform, opacity, filter; }
+  .rm-hero-row {
+    display: flex; align-items: center; justify-content: center; gap: 36px;
+    width: 100%; max-width: 1080px;
+  }
+  .rm-char-card {
+    flex: 0 0 auto; padding: 14px 18px; border-radius: 22px;
+    background: rgba(15, 23, 42, 0.56); border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.42); backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .rm-char-card img { width: 170px; height: auto; display: block; }
+  .rm-char-tag {
+    margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    color: #CBD5E1; text-transform: uppercase;
+  }
+  .rm-bento {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px; width: 100%; max-width: 920px; margin-top: 6px;
+  }
+  .rm-bento-card {
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px; padding: 20px 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.38); backdrop-filter: blur(12px);
+  }
+  .rm-bento-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #94A3B8; margin-bottom: 6px; }
+  .rm-bento-val { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .rm-spark { width: 100%; height: 34px; margin-bottom: 8px; }
+  .rm-bar-track { width: 100%; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-bottom: 8px; }
+  .rm-bar-fill { height: 100%; border-radius: 99px; }
+  .rm-bento-delta { font-size: 12px; color: #CBD5E1; font-weight: 600; }
+  .rm-term {
+    width: 100%; max-width: 780px; border-radius: 16px; overflow: hidden;
+    background: rgba(10, 14, 23, 0.88); border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.52); font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+  }
+  .rm-term-bar {
+    display: flex; align-items: center; gap: 7px; padding: 11px 16px;
+    background: rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .rm-term-bar .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .rm-term-bar .r { background: #EF4444; } .rm-term-bar .y { background: #F59E0B; } .rm-term-bar .g { background: #22C55E; }
+  .rm-term-title { margin-left: 10px; font-size: 12px; color: #94A3B8; font-weight: 600; }
+  .rm-term-body { padding: 20px 22px; font-size: 15px; line-height: 1.65; }
+  .rm-cmd { color: #F8FAFC; font-weight: 700; margin-bottom: 4px; }
+  .rm-out { color: #6EE7B7; margin-bottom: 14px; font-size: 14px; }
+  .rm-sting { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .rm-sting-ring { width: 116px; height: 116px; }
+  .rm-sting-title {
+    font-size: 54px; font-weight: 900; letter-spacing: -0.03em;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .rm-sting-sub { font-size: 14px; letter-spacing: 0.22em; color: #94A3B8; font-weight: 700; }
+  #hud-bar {
+    position: absolute; top: 20px; left: 28px; right: 28px; z-index: 15;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: rgba(248,250,252,0.75);
+  }
+  #prog-track { position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 20; background: rgba(255,255,255,0.10); }
+  #prog-fill { height: 100%; width: 0%; }
+  #caption-dock {
+    position: absolute; bottom: 5.5%; left: 8%; right: 8%; z-index: 16;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  #caption-pill {
+    padding: 12px 22px; border-radius: 16px; max-width: 880px; text-align: center;
+    background: rgba(9, 12, 20, 0.78); border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(10px); font-size: 21px; font-weight: 700; line-height: 1.35;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .cap-hi { padding: 1px 6px; border-radius: 6px; color: #0B0F19; }
+  .letterbox-top, .letterbox-bot {
+    position: absolute; left: 0; right: 0; height: 7.5%; background: #000; z-index: 25; display: none;
+  }
+  .letterbox-top { top: 0; } .letterbox-bot { bottom: 0; }
+  .rm-liquid-glass {
+    position: relative; overflow: hidden; max-width: 920px; width: 100%;
+    padding: 42px 48px; border-radius: 28px; text-align: center;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+    border: 1.5px solid rgba(255,255,255,0.28);
+    box-shadow: 0 28px 70px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.42);
+    backdrop-filter: blur(22px);
+  }
+  .rm-liquid-sheen {
+    position: absolute; top: -40%; left: 0; width: 38%; height: 190%;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.20), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .rm-liquid-sub { font-size: 16px; color: #CBD5E1; font-weight: 600; letter-spacing: 0.04em; }
+  .rm-chart-card {
+    width: 100%; max-width: 820px; padding: 24px 28px; border-radius: 22px;
+    background: rgba(15, 23, 42, 0.74); border: 1.5px solid rgba(255,255,255,0.16);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.46); backdrop-filter: blur(14px);
+  }
+  .rm-chart-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #94A3B8; margin-bottom: 10px;
+  }
+  body.theme-light { color: #111827; }
+  body.theme-light .rm-kicker { background: rgba(17,24,39,0.08); border-color: rgba(17,24,39,0.16); color: #111827; }
+  body.theme-light .rm-headline { text-shadow: none; }
+</style>
+<script>
+/**
+ * motion-primitives.js — Universal Browser Motion Engine (v24.0)
+ * Zero-dependency browser runtime unifying core patterns from:
+ *   - LottieFiles/motion-design-skill (4 Motion Personalities, Material Physics, 1/3 Rule)
+ *   - franciscop/ola (Velocity-preserving smooth value interpolation)
+ *   - motiondivision/motion (Damped springs, FLIP layout transitions, reducedMotion)
+ *   - motion-canvas/motion-canvas (Declarative timeline: chain / parallel / stagger)
+ *   - juliangarnier/anime + Shifty + TweenJS (Stagger budgets < 500ms, cubic-bezier)
+ *   - drawcall/Proton (2D particle emitter for canvas layers)
+ *   - JDhruv14/line-art-animation (minJerk, dayNightPalette, organic ink curve)
+ */
+(function (root) {
+  "use strict";
+
+  const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
+
+  const PERSONALITIES = {
+    playful:   { durationMs: [150, 300], bezier: [0.175, 0.885, 0.32, 1.275], stiffness: 280, damping: 16 },
+    premium:   { durationMs: [350, 600], bezier: [0.4, 0.0, 0.2, 1.0],        stiffness: 140, damping: 24 },
+    corporate: { durationMs: [200, 400], bezier: [0.2, 0.0, 0.0, 1.0],        stiffness: 210, damping: 24 },
+    energetic: { durationMs: [100, 250], bezier: [0.05, 0.7, 0.1, 1.0],       stiffness: 360, damping: 15 },
+  };
+
+  function cubicBezier(t, x1, y1, x2, y2) {
+    t = clamp(t, 0, 1);
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const inv = 1 - u;
+      const bx = 3 * inv * inv * u * x1 + 3 * inv * u * u * x2 + u * u * u;
+      const dbx = 3 * inv * inv * x1 + 6 * inv * u * (x2 - x1) + 3 * u * u * (1 - x2);
+      if (Math.abs(dbx) < 1e-6) break;
+      u = clamp(u - (bx - t) / dbx, 0, 1);
+    }
+    const inv = 1 - u;
+    return 3 * inv * inv * u * y1 + 3 * inv * u * u * y2 + u * u * u;
+  }
+
+  function minJerk(t) {
+    t = clamp(t, 0, 1);
+    return t * t * t * (10 - 15 * t + 6 * t * t);
+  }
+
+  function springEval(t, stiffness = 180, damping = 20, mass = 1, v0 = 0) {
+    if (t <= 0) return 0;
+    const w0 = Math.sqrt(Math.max(1e-4, stiffness / Math.max(1e-4, mass)));
+    const zeta = damping / (2 * Math.sqrt(Math.max(1e-4, stiffness * mass)));
+    const x0 = -1;
+    let x;
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const env = Math.exp(-zeta * w0 * t);
+      x = env * (x0 * Math.cos(wd * t) + ((v0 + zeta * w0 * x0) / wd) * Math.sin(wd * t));
+    } else if (Math.abs(zeta - 1) < 1e-4) {
+      x = Math.exp(-w0 * t) * (x0 + (v0 + w0 * x0) * t);
+    } else {
+      const s = Math.sqrt(zeta * zeta - 1);
+      const r1 = -w0 * (zeta - s);
+      const r2 = -w0 * (zeta + s);
+      const c2 = (v0 - r1 * x0) / (r2 - r1);
+      x = (x0 - c2) * Math.exp(r1 * t) + c2 * Math.exp(r2 * t);
+    }
+    return 1 + x;
+  }
+
+  class OlaValue {
+    constructor(initial = 0, smoothTime = 0.25) {
+      this.value = initial;
+      this.target = initial;
+      this.velocity = 0;
+      this.smoothTime = Math.max(0.02, smoothTime);
+    }
+    set(target) { this.target = target; }
+    step(dt) {
+      dt = Math.max(1e-4, dt);
+      const omega = 2 / this.smoothTime;
+      const x = omega * dt;
+      const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const change = this.value - this.target;
+      const temp = (this.velocity + omega * change) * dt;
+      this.velocity = (this.velocity - omega * temp) * exp;
+      this.value = this.target + (change + temp) * exp;
+      return this.value;
+    }
+  }
+
+  function staggerDelays(count, pattern = "standard", maxBudgetSec = 0.48) {
+    if (count <= 1) return [0];
+    const baseMs = { micro: 30, standard: 70, dramatic: 140, wave: 45 }[pattern] || 70;
+    let step = baseMs / 1000;
+    if (step * (count - 1) > maxBudgetSec) step = maxBudgetSec / (count - 1);
+    return Array.from({ length: count }, (_, i) => +(i * step).toFixed(4));
+  }
+
+  function flipRect(from, to, progress, reducedMotion = false) {
+    if (reducedMotion) return progress >= 0.5 ? to : from;
+    return [
+      from[0] + (to[0] - from[0]) * progress,
+      from[1] + (to[1] - from[1]) * progress,
+      from[2] + (to[2] - from[2]) * progress,
+      from[3] + (to[3] - from[3]) * progress,
+    ];
+  }
+
+  root.MotionPrimitives = {
+    PERSONALITIES,
+    clamp,
+    cubicBezier,
+    minJerk,
+    springEval,
+    OlaValue,
+    staggerDelays,
+    flipRect,
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="prog-track"><div id="prog-fill"></div></div>
+  <div class="letterbox-top" id="lb-top"></div>
+  <div class="letterbox-bot" id="lb-bot"></div>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="hud-bar"><span id="hud-left">REMOCN · CREATIVE FX</span><span id="hud-right">00:00</span></div>
+  <div id="scene-layer"></div>
+  <div id="caption-dock"><div id="caption-pill"></div></div>
+</div>
+
+<!-- INLINE_REMOCN_KIT -->
+<!-- INLINE_CREATIVE_FX -->
+<script>
+  window.__REMOCN_DATA = /* INLINE_PAYLOAD */ {};
+
+  const bgCanvas = document.getElementById("bg-canvas");
+  const bgCtx = bgCanvas.getContext("2d");
+  const fxCanvas = document.getElementById("fx-canvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  const sceneEl = document.getElementById("scene-layer");
+  const capPill = document.getElementById("caption-pill");
+  const progFill = document.getElementById("prog-fill");
+  const hudLeft = document.getElementById("hud-left");
+  const hudRight = document.getElementById("hud-right");
+
+  function _fmtTime(s) {
+    const m = Math.floor(s / 60), r = Math.floor(s % 60);
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  window.__seek = function (tSec) {
+    const D = window.__REMOCN_DATA || {};
+    const W = window.innerWidth || 1280;
+    const H = window.innerHeight || 720;
+    if (bgCanvas.width !== W || bgCanvas.height !== H) {
+      bgCanvas.width = W; bgCanvas.height = H;
+      fxCanvas.width = W; fxCanvas.height = H;
+    }
+
+    const fps = D.fps || 30;
+    const totalDur = Math.max(1, D.total_dur || 20);
+    const accent = D.accent || "#F5B700";
+    const shader = D.shader || "aurora_mesh";
+    const scenes = D.scenes || [];
+
+    if (D.letterbox) {
+      document.getElementById("lb-top").style.display = "block";
+      document.getElementById("lb-bot").style.display = "block";
+    }
+    document.body.classList.toggle("theme-light", shader === "risograph_grain");
+
+    RemocnKit.renderShaderBackground(bgCtx, W, H, tSec, shader, accent);
+    fxCtx.clearRect(0, 0, W, H);
+
+    progFill.style.width = `${Math.min(100, (tSec / totalDur) * 100).toFixed(2)}%`;
+    progFill.style.background = accent;
+    hudLeft.textContent = (D.title || "PROMPT-TO-CINEMA v17").toUpperCase();
+    hudRight.textContent = `${_fmtTime(tSec)} / ${_fmtTime(totalDur)}`;
+
+    let cur = scenes[0] || { start: 0, end: totalDur, kind: "hero", headline: D.title || "Creative FX", line: "" };
+    for (let i = 0; i < scenes.length; i++) {
+      if (tSec >= scenes[i].start) cur = scenes[i];
+    }
+    const localSec = Math.max(0, tSec - cur.start);
+    const durSec = Math.max(0.5, cur.end - cur.start);
+    const localFrame = Math.round(localSec * fps);
+    const shotFrames = Math.max(1, Math.round(durSec * fps));
+
+    const tr = RemocnKit.computeTransitionCSS(localFrame, shotFrames, cur.transition || "soft_blur_dissolve", fps);
+    sceneEl.style.opacity = tr.opacity.toFixed(3);
+    sceneEl.style.transform = tr.transform;
+    sceneEl.style.filter = tr.filter;
+    sceneEl.style.clipPath = tr.clipPath;
+
+    const kicker = `<div class="rm-kicker"><span class="rm-kicker-dot" style="background:${accent}"></span>${cur.kicker || "BEAT"}</div>`;
+    let bodyHTML = "";
+    sceneEl.style.justifyContent = "center";
+
+    if (cur.kind === "physics_words" && globalThis.CreativeFX) {
+      sceneEl.style.justifyContent = "flex-start";
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>`;
+      CreativeFX.renderPhysicsWords(fxCtx, W, H, cur.physics_words, localFrame, fps, accent);
+    } else if (cur.kind === "rough_diagram" && globalThis.CreativeFX) {
+      sceneEl.style.justifyContent = "flex-start";
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>`;
+      CreativeFX.renderRoughDiagram(fxCtx, W, H, cur.diagram_nodes, localFrame, fps, accent);
+    } else if (cur.kind === "thinking_orb" && globalThis.CreativeFX) {
+      sceneEl.style.justifyContent = "flex-start";
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>`;
+      CreativeFX.renderThinkingOrb(fxCtx, W * 0.5, H * 0.56, Math.min(W, H) * 0.17, localSec, cur.orb_mode || "solving", accent);
+    } else if (cur.kind === "watercolor_brush" && globalThis.CreativeFX) {
+      CreativeFX.renderWatercolorBrush(fxCtx, W, H, localFrame, fps, accent);
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>`;
+    } else if (cur.kind === "anime_choreo" && globalThis.CreativeFX) {
+      bodyHTML = `${kicker}${CreativeFX.buildAnimeChoreographyHTML(cur.headline, localFrame, fps, accent)}`;
+    } else if (cur.kind === "liquid_glass") {
+      bodyHTML = RemocnKit.buildLiquidGlassHTML(cur.kicker || "LIQUID GLASS", cur.headline, cur.subtitle, localFrame, fps, accent);
+    } else if (cur.kind === "data_chart") {
+      bodyHTML = `${kicker}<div class="rm-headline" style="font-size:clamp(28px,3.2vw,44px)">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>${RemocnKit.buildDataCurveHTML(cur.chart_title, cur.chart_series, localFrame, fps, accent)}`;
+    } else if (cur.kind === "kpi_bento") {
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>${RemocnKit.buildKpiBentoHTML(cur.metrics, localFrame, fps, accent)}`;
+    } else if (cur.kind === "terminal") {
+      bodyHTML = `${kicker}<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>${RemocnKit.buildTerminalCardHTML(cur.terminal_lines, localFrame, fps, accent)}`;
+    } else if (cur.kind === "logo_sting") {
+      bodyHTML = RemocnKit.buildLogoStingHTML(cur.headline || D.title, cur.subtitle, localFrame, fps, accent);
+    } else {
+      const headHTML = `<div class="rm-headline">${RemocnKit.buildSoftBlurWordsHTML(cur.headline, localFrame, fps, accent)}</div>`;
+      if (cur.char_b64) {
+        const cp = RemocnKit.spring({ frame: Math.max(0, localFrame - 4), fps, config: { damping: 14, stiffness: 140 } });
+        const floatY = Math.sin(tSec * 2.6) * 5;
+        bodyHTML = `${kicker}<div class="rm-hero-row"><div class="rm-char-card" style="opacity:${RemocnKit.clamp(cp,0,1).toFixed(3)};transform:translateY(${((1-cp)*26 + floatY).toFixed(1)}px)"><img src="data:image/png;base64,${cur.char_b64}" /><div class="rm-char-tag">${cur.char_name || "CAST"}</div></div><div style="flex:1;text-align:left">${headHTML}</div></div>`;
+      } else {
+        bodyHTML = `${kicker}${headHTML}`;
+      }
+    }
+    sceneEl.innerHTML = bodyHTML;
+
+    // Optional PixiJS-style post-processing filter overlay
+    if (globalThis.CreativeFX) {
+      CreativeFX.applyPostFilter(fxCtx, W, H, tSec, cur.fx_filter || D.fx_filter || "none");
+    }
+
+    const lineText = cur.line || "";
+    if (!lineText || cur.kind === "logo_sting") {
+      capPill.style.display = "none";
+    } else {
+      capPill.style.display = "inline-block";
+      const words = lineText.split(/\s+/);
+      const activeIdx = Math.min(words.length - 1, Math.floor((localSec / Math.max(0.4, durSec * 0.88)) * words.length));
+      capPill.innerHTML = words.map((w, idx) =>
+        idx === activeIdx
+          ? `<span class="cap-hi" style="background:${accent}">${w}</span>`
+          : `<span>${w}</span>`
+      ).join(" ");
+    }
+  };
+</script>
+</body>
+</html>

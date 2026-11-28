@@ -1,114 +1,120 @@
-# Prompt-to-Cinema v2.0 + `/edit` Pro Reel Editor
+# Prompt-to-Cinema v30.0 (AI Video Factory + Taste Director + 3-Mode Studio Suite)
 
-A **universal, model-agnostic AI filmmaking & reel-editing skill** engineered to work reliably on **every AI model**—from compact 7B open-weight local models to frontier models—with **zero AI image generation**.
+A **universal, model-agnostic 60 fps AI Video Factory & Pro Video Editor skill** engineered for **every AI model—from 5B open-weight local models through frontier agents**—with **zero AI image generation**, **6 curated Art-Direction Style Packs**, and an **automated 0–100 Visual Taste Audit**.
 
-Turn even a single-sentence idea into a **60 fps standalone HTML cinema short** with male/female/age-cast character voices, lip-sync, plot twists, camera control, vectorized Foley/score, and automated visual QA—or type **`/edit`** on any uploaded video to turn it into a post-ready **60 fps Reel / Short** with viral hooks, curated typography, safe-zone captions, zoom punches, and `-14 LUFS` vocal polish.
-
-## Install
-
-### Option 1: One-Line CLI (`npx skills`)
-
-Works with Claude Code, Cursor, Codex, Gemini CLI, Windsurf, GitHub Copilot, and any [Agent Skills](https://agentskills.io/home)-compatible tool (requires Node.js 22+):
+## Install (Works Everywhere)
 
 ```bash
-npx skills add sirayushraj/prompt-to-cinema-skill
-```
-
-To install globally across all projects:
-
-```bash
+# One-Line CLI (Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Copilot, Antigravity, OpenCode):
 npx skills add sirayushraj/prompt-to-cinema-skill -g
+npx skills add sirayushraj/prompt-to-cinema-skill -g -a antigravity
+
+# Gemini CLI Extension:
+gemini extensions install https://github.com/sirayushraj/prompt-to-cinema-skill
+
+# Zero-Node Shell Installer:
+curl -fsSL https://raw.githubusercontent.com/sirayushraj/prompt-to-cinema-skill/main/install.sh | bash
 ```
 
-### Option 2: Paste Directly Into Any AI Assistant
+Verify your environment anytime: `python3 scripts/check_setup.py`
 
-Copy and paste this prompt into your AI assistant so it installs the skill and starts automatically:
+## 4 Automatic Studio Modes (v30.0)
 
-> Install the skill from `https://github.com/sirayushraj/prompt-to-cinema-skill`
+| Mode | Engines | What It Produces |
+|---|---|---|
+| **`/factory`** (Full Episode Bundle) | `scripts/video_factory.py` + `scripts/taste_director.py` | Idempotent, resumable stage pipeline (`expand -> style -> cast_sheet -> render_16x9 -> render_9x16 -> package -> review`) outputting **16:9 master + 9:16 Short + `subtitles.srt` + 1280×720 `thumbnail.jpg` + `publish_metadata.json` + 0–100 Taste Audit** |
+| **`/cinema`** (Widescreen Short Films) | `render_from_json.py` + `cinema_engine.py` + `documentary_board.py` + `remocn_renderer.py` | **3 widescreen styles**: `narrative` (2D Studio Characters & Pets), `documentary_board` (4K continuous camera + red string + word-cued stamps/highlighters/counters + spotlight), `remocn_stage` (HTML/CSS/JS/Canvas shaders, Soft-Blur-In, KPI Bento, Terminal UI, Logo Sting) |
+| **`/reel`** (9:16 Vertical Reels) | `hyper_renderer.py` + `remocn_renderer.py --aspect 9:16` + `pixel_avatar.py` | Vertical word-cued reels with Anatomy 4-tone isometric 3D machines, 48×48 pixel avatar, OR Remocn shaders/KPI bento/kinetic captions |
+| **`/edit`** (Uploaded Video Editor) | `brand_kit.py` + `analyze_video.py` + `reel_editor.py` | Persistent `brand/design.json` + `brand/character.json` + `brand/about_me/`, tight silence jump-cuts + auto timestamp remapping, `max_hold_sec` pacing, real B-roll overlays, callout cards, safe-zone ASS captions, and `-14 LUFS` vocal polish |
 
-### Option 3: Manual / Local Open-Source Models
+## 6 Curated Art-Direction Style Packs (`scripts/taste_director.py`)
 
-Clone the repo into your agent's skills directory (for example `.agents/skills/story-to-html-cinema/` or `.claude/skills/story-to-html-cinema/`):
-
-```bash
-git clone https://github.com/sirayushraj/prompt-to-cinema-skill.git
-```
-
-For local LLMs without native skill discovery, load `SKILL.md` (or `reel-editor/SKILL.md` for `/edit` only) into your system prompt and make the `schemas/`, `references/`, `assets/`, and `scripts/` folders available in the working directory.
-
-## Example Prompts
-
-### Cinema Mode (1-Sentence Idea -> 60fps Voiced HTML Short Film)
-
-> Use `story-to-html-cinema` to turn this short idea into a 60fps standalone HTML short film with male and female character voices, emotions, and a twist: A young woman follows a glowing lantern through a rainy forest looking for her grandfather, only to discover who really left the light for her.
-
-### `/edit` Mode (Uploaded Video -> Post-Ready 60fps Reel)
-
-Upload your raw clip and type:
-
-> `/edit` Analyze this video and my script, add a strong 0–3s hook, tasteful bold kinetic captions inside Instagram Reels safe zones, subtle 60fps zoom punches on key lines, warm film color grading, and crisp vocal audio.
-
-## What's New in v2.0
-
-1. **Universal Declarative JSON Contract (`schemas/film.schema.json`)**: Models never hand-code 500 lines of raw Pillow geometry. Any model emits a strict `film.json` validated by `scripts/validate_storyboard.py` (enforcing shot-scale variety, hard-cut rhythm, camera angles, emotional arcs, and twists).
-2. **Script-Driven Character Voices & 60fps Lip-Sync (`scripts/voice_engine.py`)**: Cast every character by `gender` (`male`/`female`/`neutral`), `age` (`child`/`young_adult`/`adult`/`elder`), and `emotion`. Auto-detects `edge-tts`, `piper`, macOS `say`, or `espeak-ng` with a built-in NumPy formant vocal fallback—automatically generating 60fps mouth-openness envelopes and `-7.5 dB` music sidechain ducking.
-3. **60fps Supersampled Cinema Engine (`scripts/cinema_engine.py`)**: Full articulated `CharacterRig` (6 facings, 9 poses, 9 facial emotions, natural blinking, cloth sway, lip-sync), 2× SSAA anti-aliasing, 7 painterly environments, volumetric god rays, Gaussian bloom, and foreground bokeh. Includes a WebGL2 toon shader template (`assets/webgl-toon-renderer.html`) for headless Chromium hosts.
-4. **Vectorized NumPy Audio & Foley (`scripts/sound_engine.py`)**: 50–100× faster soundtrack generation with Schroeder stereo hall reverb, felt-piano/orchestral pads, procedural Foley (`rain`, `footsteps`, `heartbeat`, `thunder`, `wind`, `water_ripple`, `whoosh`, `impact_boom`), and sidechain voice ducking.
-5. **Automated Visual & Audio QA Gate (`scripts/qa_audit.py`)**: Generates a 3×3 contact sheet and checks motion delta, inter-shot diversity, contrast, `yuv420p` compatibility, and A/V duration parity before delivery.
-6. **Built-In `/edit` Pro Reel Editor (`reel-editor/SKILL.md` + `scripts/analyze_video.py` + `scripts/reel_editor.py`)**: Analyzes uploaded videos and scripts first, plots `edit_plan.json`, and exports a 60fps post-ready reel with viral hooks, curated designer typography, safe-zone word-highlighted captions, zoom punches, and `-14 LUFS` vocal polish.
+`a24_melancholy` · `apple_keynote` · `editorial_nyer` · `vox_documentary` · `studio_ghibli_warm` · `cyber_blueprint` — each locks cohesive palette, accent restraint (60-30-10 rule), typography, shader, and physical reality checks (no indoor rain, grounded pets, zero AI cliché intros).
 
 ## Requirements
 
-- **Python 3.9+** with `Pillow`, `numpy`, and `jsonschema` (`pip install pillow numpy jsonschema`)
-- **FFmpeg & FFprobe** on `PATH` (with `libass` for `/edit` kinetic typography)
-- **Optional Neural Voices**: `pip install edge-tts` (recommended for realistic male/female/elder/child voices) or local `piper` / `espeak-ng`
-
-## CLI Quick Reference (For Testing Locally)
-
-```bash
-# Cinema Mode
-python3 scripts/validate_storyboard.py examples/sample_film.json
-python3 scripts/render_from_json.py --film examples/sample_film.json --outdir build_demo --fps 60 --ssaa 2
-
-# /edit Reel Mode
-python3 scripts/analyze_video.py my_raw_reel.mp4 --outdir edit_work
-python3 scripts/reel_editor.py --plan edit_plan.json --output edited_reel_60fps.mp4
-```
-
-## Repository Structure
-
-```text
-prompt-to-cinema-skill/
-├── SKILL.md                                # Unified v2.0 entry point (Cinema + /edit routing)
-├── README.md                               # Install commands, prompts & documentation
-├── LICENSE                                 # MIT License
-├── reel-editor/
-│   └── SKILL.md                            # Standalone /edit Pro Reel Editor skill
-├── schemas/
-│   ├── film.schema.json                    # Declarative 60fps cinema storyboard contract
-│   └── edit_plan.schema.json               # Declarative /edit reel plan contract
-├── references/
-│   ├── story-and-emotion-bible.md          # Short-script expansion, twists & voice casting
-│   ├── cinematography-bible.md             # Shot scales, camera easing, palettes & rhythm
-│   ├── character-and-world-craft.md        # Articulated rigs, cel shading & 4-layer depth
-│   └── reel-editing-taste-bible.md         # /edit hooks, typography presets & safe zones
-├── assets/
-│   ├── cinema-player-template.html         # Single-file HTML cinema player with film grain
-│   └── webgl-toon-renderer.html            # Zero-AI-image WebGL2 toon shader template
-├── examples/
-│   └── sample_film.json                    # Verified 60fps voiced short film example
-└── scripts/
-    ├── validate_storyboard.py              # Schema + cinema-grammar linter
-    ├── voice_engine.py                     # Male/female/age/emotion TTS + 60fps lip-sync
-    ├── sound_engine.py                     # Vectorized score, Foley, reverb & ducking
-    ├── cinema_engine.py                    # 60fps SSAA renderer + CharacterRig
-    ├── render_from_json.py                 # End-to-end deterministic cinema runner
-    ├── qa_audit.py                         # Automated contact-sheet & A/V QA gate
-    ├── package_html_cinema.py              # Standalone HTML packager CLI
-    ├── analyze_video.py                    # /edit pre-edit video, silence & cut analyzer
-    └── reel_editor.py                      # /edit 60fps kinetic typography & reel renderer
-```
+- **Python 3.9+** (`pip install pillow numpy jsonschema`)
+- **FFmpeg & FFprobe** on `PATH` (with `libass`)
+- **Recommended**: Local Chrome/Chromium (browser-grade Remocn & HyperMotion) + `pip install edge-tts` (free neural voices)
 
 ## License
 
-MIT — see [LICENSE](https://www.google.com/search?q=LICENSE).
+MIT — see [LICENSE](LICENSE).
+
+## Creative-Coding FX Suite (v30.0 · `assets/creative-fx-suite.js`)
+
+Read `references/creative-fx-library.md`. Zero-dependency deterministic implementations of **Matter.js** (falling/stacking gravity word cards), **Rough.js** (sketchy outlines & diagonal hachure hatching), **PixiJS filters** (RGB glitch, ASCII matrix, crosshatch), **Anime.js** (staggered letter choreography), **p5.brush** (watercolor bleed washes & charcoal strokes), and **thinking-orbs** (6 animated AI activity states: `working`, `searching`, `solving`, `listening`, `composing`, `shaping`). Invoke via `remocn_renderer.py --template creative_fx`.
+
+
+## Mode 5: `/stickman` Faceless Stickman Video Director (v30.0 · `scripts/stickman_director.py`)
+
+Read `references/stickman-director-bible.md`. Turns any topic, article, or `brief.json` into a 16:9 YouTube or 9:16 Shorts/TikTok stickman animation across 8 styles (`minimal_whiteboard`, `chalkboard`, `retro_tv`, `rubber_hose`, `neon_dark`, `prehistoric_cave`, `meme_comic`, `blueprint_ink`) with 8 expressive faces, 8 dynamic poses, 8 hand-drawn props, comic speech bubbles, `--preview-sec 20` fast preview, and SFX.
+
+
+## Motion Design Craft & Beat-Sync Suite (v30.0 · `iart-ai/motion-skills`)
+
+Read `references/iart-motion-craft.md`. Adds **Liquid Glass** frosted specular panels (`liquid_glass`), **Frame-Accurate Animated Data-Viz & Math Curves** (`data_chart`), **Asymmetric Entrance/Exit Timing**, and **Beat-Sync Audio Onset Detection** (`scripts/beat_sync.py`) for transient-locked cuts and zoom punches. Invoke via `remocn_renderer.py --template iart_motion`.
+
+
+## Whiteboard Studio Explainer Stage (v30.0 · `--style whiteboard_explainer` / `--cast-mode studio_2d|pixel_avatar`)
+
+Combines all 8 whiteboard/chalkboard/retro-TV/comic/blueprint visual styles, animated hand-drawn props (`lightbulb`, `whiteboard_chart`, `laptop`, `clock`, `trophy`, `megaphone`, `warning_sign`), comic speech bubbles, and beat-to-prop directing brain with your **2D Studio Characters (`studio_2d`)** in `/cinema` or **48×48 Pixel Avatar (`pixel_avatar`)** in `/reel`—no stickman required unless explicitly requested.
+
+
+## Cinematic Realism & Elite Polish (v30.0 · `cinema_postfx.py`, `pro_ui_renderer.py`, `studio_characters.py`)
+
+Read `references/cinematic-realism-upgrade.md`. Adds **Dynamic Screen-Cast Rim Lighting** + **35mm Organic Film Grain & Heavy Vignette** (`scripts/cinema_postfx.py`), **Pro Tools / iZotope RX Technical DAW UI** with track headers, mixer faders, real-time Parametric EQ curves & spectral heatmaps (`scripts/pro_ui_renderer.py`), strictly diegetic monitor telemetry (zero floating void UI), and **Continuous Character Micro-Expressions** (`gaze_xy`, `eye_widen`, `brow_tension`, `breath_rate_hz`).
+
+
+## Multi-Template Dynamic `/reel` Director (v30.0 · `scripts/reel_director.py`)
+
+Never repeats the same template or forces a pixel avatar. `--reel-template auto` automatically routes any 9:16 vertical reel into **5 distinct native 9:16 templates**: `cinematic_thriller` (diegetic vertical Pro DAW/EKG monitor + Studio 2D Character + dynamic rim lighting + 35mm grain), `liquid_editorial` (Liquid Glass + Data-Viz curves), `creative_fx_reel` (Matter.js physics + Rough.js + thinking-orbs + watercolor), `whiteboard_studio` (whiteboard/chalkboard/comic + Studio 2D Character), or opt-in `retro_pixel_creator` (`--avatar studio_2d|none|pixel`).
+
+
+## Leonxlnx Taste Dials & Variance Mandate (v30.0 · `references/leonxlnx-taste-grammar.md`)
+
+Integrates [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill): **Three Tunable Dials** (`DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY` 1–10), **Python-Driven Variance Mandate** (`roll_design_plan()` so no two reels ever repeat the same layout), **Zero Cheap Meta-Labels**, **Double-Bezel Editorial Architecture**, and 4 vibe archetypes (`editorial_luxury`, `industrial_brutalist`, `ethereal_glass`, `soft_structuralism`) natively in `reel_director.py --reel-template editorial_taste`.
+
+
+## v30.0 Motion Craft & 18-Engine Upgrade
+- **Universal Motion Engine (`scripts/motion_engine.py` + `assets/motion-primitives.js`)**: LottieFiles 4 Motion Personalities (`playful|premium|corporate|energetic`), Material Physics, 1/3 Choreography & `<500ms` Stagger Budgets, `OlaValue` velocity-preserving interpolation, `Motion` damped springs & FLIP layout transitions, `MotionTimeline` (`chain`/`parallel`/`stagger`), `Manim` progressive stroke draw-on & polyline morphing, `ProtonEmitter` 2D particle behaviors, and `Lemo-Opuscar` readability holds (`letters/15 + 1.5s`, `-14 LUFS`, 2 silences, J/L-cuts).
+- **Thin Ink-on-Paper Animation (`scripts/line_art_engine.py` + `/reel --reel-template ink_line_art`)**: Inspired by `JDhruv14/line-art-animation` — open-stroke bowed limbs, planted-foot `GaitSolver`, swinging pendulum scarf, and continuous Day/Sunset/Indigo-Night palette.
+- **Palette-Quantized GIF Exporter (`scripts/gif_exporter.py` + `--export-gif`)**: Inspired by `mattdesl/gifenc` — exports crisp looping GIF previews from any rendered MP4.
+- **Reference**: Read `references/motion-craft-bible.md` for the full 18-engine matrix.
+
+
+## v30.0 Studio SFX Library, WCAG Design Gate & Reference Analyzer
+- **67 Real Studio MP3 SFX + Catalog (`sound-effects/` + `scripts/sfx_library.py` + `resolve_studio_sfx()`)**: Searchable, sync-point-aligned UI clicks, swooshes, risers, impacts, chimes, and reveals wired across all 5 studio modes (`/cinema`, `/reel`, `/edit`, `/stickman`, `/factory`).
+- **WCAG Contrast, Palette & Micro-Typography Gate (`scripts/design_check.py` + `check_wcag_contrast()`)**: Verifies text-on-frame contrast, modular type scales, and orphan/widow caption lint before export.
+- **Reference Video Analyzer (`scripts/analyze_ref.py`)**: Extracts labeled contact sheets, cut timing, and audio stems from any reference MP4.
+- **Persistent Project Taste Memory (`templates/TASTE.md` + `templates/design.html`)**: Locks hex palettes, font files, timings, easing, and dB levels across multi-chat series.
+- **Craft Guides**: `references/mvd-color-craft.md`, `references/mvd-typography-craft.md`, `references/mvd-visual-design.md`, `references/mvd-cinematic-toolkit.md`, `references/mvd-sound-library.md`, `references/mvd-recipes.md`, `references/mvd-voiceover-workflow.md`.
+
+
+## v30.0 Chromium-First Luxury Commercial Engine & Inter Display Typography
+- **Headless Chromium CSS 3D Commercial Studio (`scripts/chromium_studio.py` + `/reel --reel-template chromium_luxury --product-image <img.jpg>`)**: Renders Apple/Leica-grade product ads and luxury brand reels via CDP `Page.setDocumentContent` (100% offline/sandbox-safe) with `Inter Display` subpixel typography, masked baseline reveals, pure `#000000` obsidian + `#FAF9F6` gallery-white contrast flash-cuts, off-bleed macro zoom, `mix-blend-mode` keylight sweeps, and mirrored obsidian glass floor reflections.
+- **Universal `Inter Display` Typography (`scripts/font_resolver.py`)**: Replaces generic Linux `DejaVu` fonts with `Inter Display` / `Inter` across Python renderers.
+- **Zero-Clutter Commercial Taste Laws (`references/chromium-luxury-craft.md`)**: Bans muddy brown gradients, random confetti dots, bordered spec pills, progress bars, and footer watermarks on luxury commercials.
+
+
+## v30.0 The Pro Editor Engine (7 Editor Superpowers)
+- **Multi-Track Timeline, Raw Audio-to-Video & Cached Director's Notes (`scripts/timeline_engine.py`)**: Declarative `timeline.json`, `--from-audio raw.mp3` zero-script auto-director with beat-locked cuts, SHA-256 per-scene caching, and instant `--patch` edits.
+- **Unified Cinema Color Grading & `.cube` 3D LUTs (`scripts/color_grade.py`)**: 6 cinema grades (`kodak_2383`, `apple_studio`, `warm_editorial`, `silver_mono`, `midnight_teal`, `luxury_gold`), optical film halation, and real Adobe/DaVinci `.cube` LUT export.
+- **Auto Face/Subject Framing & Eye Match-Cuts (`scripts/smart_frame.py`)**: Automatic focal detection, smart 9:16/16:9/1:1 reframing, and eye-line match-cut alignment.
+- **180° Motion Blur, Luma Mattes, Speed Ramps & Real Sidechain Ducking (`scripts/editor_fx.py`)**: Directional shutter blur, impact camera shake, `light_leak`/`whip_left`/`whip_up`/`iris_bloom` transitions, beat-snapped speed ramps, and FFmpeg `sidechaincompress` audio ducking.
+- **Reference**: Read `references/pro-editor-suite.md`.
+
+
+## v30.0 Director-Grade Story-to-Script & Voice-Tightening Auto-Director
+- **Passage / Paragraph -> `SCRIPT.md` + `timeline.json` + Synced Video (`scripts/script_architect.py --passage ... --render`)**: Acts as a senior scriptwriter turning any raw paragraph into a time-stamped 4-layer production script (`Visuals & Camera`, `On-Screen Text`, `Voiceover`, real studio `SFX`, `Grade`, `Transition`) before rendering.
+- **Raw Voice Audio -> Cut Dead Air (`voice_tight.wav`) -> `SCRIPT.md` + Synced Video (`scripts/script_architect.py --from-voice raw.mp3 --render`)**: Automatically trims empty pauses/dead air while preserving crisp `0.16s` natural breaths, normalizes to `-14 LUFS`, writes a time-stamped `SCRIPT.md` locked to the tightened track, and renders the synced video with real studio SFX.
+- **Reference**: Read `references/scriptwriter-blueprint.md`.
+
+
+## v30.0 Unified /cinema Master Engine (Zero-PowerPoint Law)
+- **Unified `/cinema` Pipeline (`scripts/cinema_master.py`)**: Fuses continuous 2.5K/4K documentary evidence-board camera sweeps (`build_4k_documentary_board`, `sample_board_camera`), true 3D perspective geometry (`tilt_3d_layer`), 180-deg whip-pans & optical light-leak luma mattes (`editor_fx.py`), impact camera shake, cinema `.cube` LUTs + halation (`color_grade.py`), `Inter Display` typography (`font_resolver.py`), and 67 real studio MP3 SFX (`sound-effects/`) into ONE cohesive `/cinema` engine.
+- **Strict Zero-PowerPoint Law**: Never render 2-column 'left paragraph + right icon' slides in `/cinema`. Every shot must be full-bleed visual storytelling paired with a single crisp 1-line cinema subtitle (`draw_cinema_subtitle`) inside 2.39:1 letterbox bars.
+
+
+## v30.0 High-Retention 9-Beat Reel Architecture & Aligned Lead Magnet CTA
+- **Mandatory 9-Beat Reel Scriptwriter (`scripts/script_architect.py` + `references/scriptwriter-blueprint.md`)**: Structures every reel script through `HOOK` -> `LOCK-IN ZONE` -> `BODY BLOCK 1` -> `RE-HOOK 1` (mandatory visual backdrop flip + impact shake) -> `BODY BLOCK 2` -> `RE-HOOK 2` (200% macro zoom + 0.4s audio vacuum) -> `BODY BLOCK 3` (optional) -> `CLOSING` (optional) -> `CTA + ALIGNED LEAD MAGNET` (`--lead-magnet`), with full retention goal, 3D camera direction, 9:16 safe-frame Inter Display typography, real studio MP3 SFX, transition, and `.cube` LUT grade per beat.
